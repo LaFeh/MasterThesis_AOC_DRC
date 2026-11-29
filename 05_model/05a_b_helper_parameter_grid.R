@@ -279,6 +279,26 @@ new_parameter <- add_to_parameter_grid(
 )
 parameter_grid[[new_parameter$full_name]] <- new_parameter
 
+new_parameter <- add_to_parameter_grid(
+  grid_add_streets = T,
+  grid_add_nationalparks =T,
+  grid_add_waterways = T,
+  grid_cell_size = 3000,
+  grid_street_size = 3000,
+  model_dates_to_run = c("202411"),
+  adj_traveltime = "grufs",
+  adj_degree_of_neighbour = "first",
+  adj_bol_distance = FALSE,
+  adj_bol_border = FALSE,
+  quality = TRUE,
+  model_covariates_title = "lead_rv_battles_civilians",
+  model_rho = NULL,
+  model_tau = NULL,
+  model_logit_rho_prior_sd = 1,
+  model_logit_rho_prior_mean = 0,
+  model_estimation_strategy = "free",
+)
+parameter_grid[[new_parameter$full_name]] <- new_parameter
 
 new_parameter <- add_to_parameter_grid(
   grid_add_streets = T,
@@ -340,5 +360,244 @@ new_parameter <- add_to_parameter_grid(
   model_logit_rho_prior_sd = 1,
   model_logit_rho_prior_mean = 0,
   model_estimation_strategy = "free",
+)
+parameter_grid[[new_parameter$full_name]] <- new_parameter
+
+new_parameter <- add_to_parameter_grid(
+  grid_add_streets = T,
+  grid_add_nationalparks =T,
+  grid_add_waterways = T,
+  grid_cell_size = 3000,
+  grid_street_size = 3000,
+  model_dates_to_run = c("202411"),
+  adj_traveltime = "grufs",
+  adj_degree_of_neighbour = "first",
+  adj_bol_distance = FALSE,
+  adj_bol_border = FALSE,
+  quality = TRUE,
+  model_covariates_title = "total_lead_rv_battles_civilians",
+  model_rho = NULL,
+  model_tau = NULL,
+  model_logit_rho_prior_sd = 1,
+  model_logit_rho_prior_mean = 0,
+  model_estimation_strategy = "free",
+)
+parameter_grid[[new_parameter$full_name]] <- new_parameter
+
+
+new_parameter <- add_to_parameter_grid(
+  grid_add_streets = T,
+  grid_add_nationalparks =T,
+  grid_add_waterways = T,
+  grid_cell_size = 3000,
+  grid_street_size = 3000,
+  model_dates_to_run = c("202411"),
+  adj_traveltime = "grufs",
+  adj_degree_of_neighbour = "first",
+  adj_bol_distance = FALSE,
+  adj_bol_border = FALSE,
+  quality = TRUE,
+  model_covariates_title = "lead_rv_battles_civilians",
+  model_rho = NULL,
+  model_tau = NULL,
+  model_logit_rho_prior_sd = NULL,
+  model_logit_rho_prior_mean = NULL,
+  model_estimation_strategy = "ma",
+)
+parameter_grid[[new_parameter$full_name]] <- new_parameter
+
+
+new_parameter <- add_to_parameter_grid(
+  grid_add_streets = T,
+  grid_add_nationalparks =T,
+  grid_add_waterways = T,
+  grid_cell_size = 3000,
+  grid_street_size = 3000,
+  model_dates_to_run = c("202411"),
+  adj_traveltime = "grufs",
+  adj_degree_of_neighbour = "first",
+  adj_bol_distance = FALSE,
+  adj_bol_border = FALSE,
+  quality = TRUE,
+  model_covariates_title = "total_lead_rv_battles_civilians",
+  model_rho = NULL,
+  model_tau = NULL,
+  model_logit_rho_prior_sd = NULL,
+  model_logit_rho_prior_mean = NULL,
+  model_estimation_strategy = "ma",
+)
+parameter_grid[[new_parameter$full_name]] <- new_parameter
+
+
+new_parameter <- add_to_parameter_grid(
+  grid_add_streets = T,
+  grid_add_nationalparks =T,
+  grid_add_waterways = T,
+  grid_cell_size = 3000,
+  grid_street_size = 3000,
+  model_dates_to_run = c("202411"),
+  adj_traveltime = "grufs",
+  adj_degree_of_neighbour = "first",
+  adj_bol_distance = FALSE,
+  adj_bol_border = FALSE,
+  quality = TRUE,
+  model_covariates_title = "lead_rv_battles",
+  model_rho = NULL,
+  model_tau = NULL,
+  model_logit_rho_prior_sd = NULL,
+  model_logit_rho_prior_mean = NULL,
+  model_estimation_strategy = "ma",
+)
+parameter_grid[[new_parameter$full_name]] <- new_parameter
+
+
+
+new_parameter <- add_to_parameter_grid(
+  grid_add_streets = T,
+  grid_add_nationalparks =T,
+  grid_add_waterways = T,
+  grid_cell_size = 3000,
+  grid_street_size = 3000,
+  model_dates_to_run = c("202411"),
+  adj_traveltime = "grufs",
+  adj_degree_of_neighbour = "first",
+  adj_bol_distance = FALSE,
+  adj_bol_border = FALSE,
+  quality = TRUE,
+  model_covariates_title = "Intercept",
+  model_rho = NULL,
+  model_tau = NULL,
+  model_logit_rho_prior_sd = NULL,
+  model_logit_rho_prior_mean = NULL,
+  model_estimation_strategy = "ma",
+)
+parameter_grid[[new_parameter$full_name]] <- new_parameter
+
+
+new_parameter <- add_to_parameter_grid(
+  grid_add_streets = F,
+  grid_add_nationalparks =F,
+  grid_add_waterways = T,
+  grid_cell_size = 3000,
+  grid_street_size = "",
+  model_dates_to_run = c("202411"),
+  adj_traveltime = "grufs",
+  adj_degree_of_neighbour = "first",
+  adj_bol_distance = FALSE,
+  adj_bol_border = FALSE,
+  quality = TRUE,
+  model_covariates_title = "Intercept",
+  model_rho = NULL,
+  model_tau = NULL,
+  model_logit_rho_prior_sd = 1,
+  model_logit_rho_prior_mean = 0,
+  model_estimation_strategy = "free",
+)
+parameter_grid[[new_parameter$full_name]] <- new_parameter
+
+new_parameter <- add_to_parameter_grid(
+  grid_add_streets = F,
+  grid_add_nationalparks =F,
+  grid_add_waterways = T,
+  grid_cell_size = 3000,
+  grid_street_size = "",
+  model_dates_to_run = c("202411"),
+  adj_traveltime = "grufs",
+  adj_degree_of_neighbour = "first",
+  adj_bol_distance = FALSE,
+  adj_bol_border = FALSE,
+  quality = TRUE,
+  model_covariates_title = "Intercept",
+  model_rho = NULL,
+  model_tau = NULL,
+  model_logit_rho_prior_sd = NULL,
+  model_logit_rho_prior_mean = NULL,
+  model_estimation_strategy = "ma",
+)
+parameter_grid[[new_parameter$full_name]] <- new_parameter
+
+
+new_parameter <- add_to_parameter_grid(
+  grid_add_streets = T,
+  grid_add_nationalparks =F,
+  grid_add_waterways = F,
+  grid_cell_size = 3000,
+  grid_street_size = 3000,
+  model_dates_to_run = c("202411"),
+  adj_traveltime = "grufs",
+  adj_degree_of_neighbour = "first",
+  adj_bol_distance = FALSE,
+  adj_bol_border = FALSE,
+  quality = TRUE,
+  model_covariates_title = "Intercept",
+  model_rho = NULL,
+  model_tau = NULL,
+  model_logit_rho_prior_sd = 1,
+  model_logit_rho_prior_mean = 0,
+  model_estimation_strategy = "free",
+)
+parameter_grid[[new_parameter$full_name]] <- new_parameter
+
+new_parameter <- add_to_parameter_grid(
+  grid_add_streets = T,
+  grid_add_nationalparks =F,
+  grid_add_waterways = F,
+  grid_cell_size = 3000,
+  grid_street_size = 3000,
+  model_dates_to_run = c("202411"),
+  adj_traveltime = "grufs",
+  adj_degree_of_neighbour = "first",
+  adj_bol_distance = FALSE,
+  adj_bol_border = FALSE,
+  quality = TRUE,
+  model_covariates_title = "Intercept",
+  model_rho = NULL,
+  model_tau = NULL,
+  model_logit_rho_prior_sd = NULL,
+  model_logit_rho_prior_mean = NULL,
+  model_estimation_strategy = "ma",
+)
+parameter_grid[[new_parameter$full_name]] <- new_parameter
+
+
+new_parameter <- add_to_parameter_grid(
+  grid_add_streets = F,
+  grid_add_nationalparks =T,
+  grid_add_waterways = F,
+  grid_cell_size = 3000,
+  grid_street_size = "",
+  model_dates_to_run = c("202411"),
+  adj_traveltime = "grufs",
+  adj_degree_of_neighbour = "first",
+  adj_bol_distance = FALSE,
+  adj_bol_border = FALSE,
+  quality = TRUE,
+  model_covariates_title = "Intercept",
+  model_rho = NULL,
+  model_tau = NULL,
+  model_logit_rho_prior_sd = 1,
+  model_logit_rho_prior_mean = 0,
+  model_estimation_strategy = "free",
+)
+parameter_grid[[new_parameter$full_name]] <- new_parameter
+
+new_parameter <- add_to_parameter_grid(
+  grid_add_streets = F,
+  grid_add_nationalparks =T,
+  grid_add_waterways = F,
+  grid_cell_size = 3000,
+  grid_street_size = "",
+  model_dates_to_run = c("202411"),
+  adj_traveltime = "grufs",
+  adj_degree_of_neighbour = "first",
+  adj_bol_distance = FALSE,
+  adj_bol_border = FALSE,
+  quality = TRUE,
+  model_covariates_title = "Intercept",
+  model_rho = NULL,
+  model_tau = NULL,
+  model_logit_rho_prior_sd = NULL,
+  model_logit_rho_prior_mean = NULL,
+  model_estimation_strategy = "ma",
 )
 parameter_grid[[new_parameter$full_name]] <- new_parameter

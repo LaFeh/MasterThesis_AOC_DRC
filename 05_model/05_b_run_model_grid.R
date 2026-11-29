@@ -33,19 +33,25 @@ all_months = c(paste0("0",1:9),10:12)
 #all_months = c(paste0("0",2:9),10:12)
 all_years = c(2024,2025)
 all_dates= c(paste0(all_years[1], all_months),paste0(all_years[2], all_months))
+all_years = c(2025)
+all_dates= c(paste0(all_years[1], all_months))
 
 
 quality = T
 parameter_grid = lapply(parameter_grid, function(x){x$model$dates_to_run = all_dates; return(x)})
 
 names(parameter_grid)
-run_if_exists = F
 
+
+
+
+run_if_exists = T
+
+parameter_grid=parameter_grid["grid_surface_3000_water_TRUE_grufs_first_FALSE_FALSE_free_Intercept"]
 #parameter_grid = parameter_grid[grepl("estimaterho",names(parameter_grid))]
 #parameter_grid = parameter_grid[names(parameter_grid) != "wostreets_first_degree_no_dist_cov_lead_events_fatalities_estimaterho"]
 
 for (model_name in names(parameter_grid)){
-  
   
   
   print(model_name)
@@ -139,16 +145,35 @@ for (model_name in names(parameter_grid)){
   #n_cores <- detectCores()
 
   if(model_estimation_strategy=="free"){
+    cpp_file <- "./05_model/leroux_with_priors_wo_constraint_all_data_estimate_rho_no_eigenvalues"
+  }else if(model_estimation_strategy=="ma"){
+    cpp_file <- "./05_model/leroux_with_priors_wo_constraint_all_data_fixed_rho_no_eigenvalues"
+
+    model_names_free = gsub("_ma_","_free_",model_name)
+    free_output_path = paste0("./05_model/model_",model_names_free)
+    if(!dir.exists(free_output_path)){
+      next()
+    }
     
-    cpp_estimate <- "./05_model/leroux_with_priors_wo_constraint_all_data_estimate_rho_no_eigenvalues"
+    
+    source("~/MasterThesis_AOC_DRC/05_model/05a_c_get_moving_average_estimates.R")
+    rep_list = get_rep_list(free_output_path,model_dates_to_run)
+    
+    free_path_save= file.path(free_output_path,"ma_estimates.rds")
+    if(file.exists(free_path_save)){
+      moving_area_estimates = readRDS(free_path_save)
+    }else{
+      
+      moving_area_estimates = moving_area_estimates(free_path_save,rep_list,model_dates_to_run)
+    }
     
   }
   
   
-  TMB::compile(paste0(cpp_estimate, ".cpp"))
+  TMB::compile(paste0(cpp_file,".cpp"))
   
 
-  n_cores = 6
+  n_cores = 5
   cluster <- makeCluster(n_cores - 1)
   registerDoParallel(cluster)
   
@@ -174,16 +199,37 @@ for (model_name in names(parameter_grid)){
       
       data_mat_w <- readRDS(path_of_adjacency_matrix)
       
-      estimate_rho = list("model_rho" =  model_rho,
-                          "model_logit_rho_prior_mean" = model_logit_rho_prior_mean,
-                          "model_logit_rho_prior_sd" = model_logit_rho_prior_sd
-      )
-      estimate_rho = estimate_rho[sapply(estimate_rho,function(x) !is.null(x))]
+      
+      if(model_estimation_strategy=="free"){
+        estimate_coefs = list("estimation_strategy" = model_estimation_strategy,
+                            "model_rho" =  NULL,
+                            "model_tau" =  NULL,
+                            "model_betas" = NULL,
+                            "model_logit_rho_prior_mean" = model_logit_rho_prior_mean,
+                            "model_logit_rho_prior_sd" = model_logit_rho_prior_sd
+        )
+        estimate_coefs = estimate_coefs[sapply(estimate_coefs,function(x) !is.null(x))]
+        
+      }else if(model_estimation_strategy=="ma"){
+        
+        estimate_coefs = list("estimation_strategy" = model_estimation_strategy,
+                              "model_rho" =  moving_area_estimates[[date]][["rho"]],
+                              "model_tau" = moving_area_estimates[[date]][["rho"]],
+                              "model_betas" =  moving_area_estimates[[date]][["betas"]],
+                              "model_logit_rho_prior_mean" = NULL,
+                              "model_logit_rho_prior_sd" = NULL
+        )
+        
+        estimate_coefs = estimate_coefs[sapply(estimate_coefs,function(x) !is.null(x))]
+        
+      }
+      
       
       run_model_wrapper(data,
                         data_mat_w,
                         model_covariates,
-                        estimate_rho = estimate_rho,
+                        cpp_file = cpp_file,
+                        estimate_coefs = estimate_coefs,
                         date = date,
                         output_path = output_path,
                         path_of_eigenvalue = path_of_eigenvalue,
@@ -201,6 +247,9 @@ for (model_name in names(parameter_grid)){
   
   
 }
+
+
+
 
 
 

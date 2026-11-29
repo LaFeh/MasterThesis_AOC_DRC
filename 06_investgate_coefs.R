@@ -21,8 +21,8 @@ model_dir = "model_quality_TRUE_streets_first_degree_no_dist_lead_rv_battles_est
 
 
 model_dir = "model_quality_TRUE_streets_first_degree_no_dist_lag_lead_rv_battles_civilians_estimaterho_grid_surface_3000_water_park_street"
-model_dir = "model_quality_TRUE_streets_first_degree_no_dist_lag_lead_rv_battles_estimaterho_grid_surface_3000_water_park_street"
-
+model_dir = "model_grid_surface_3000_water_TRUE_grufs_first_FALSE_FALSE_free_Intercept"
+model_dir = "model_grid_surface_3000_water_park_street_3000_TRUE_grufs_first_FALSE_FALSE_free_Intercept"
 parameter_model = parameter_grid[unlist(sapply(names(parameter_grid),function(x) grepl(x,model_dir[1])))]
 cov_list = create_covariates_list()
 covs = cov_list[(parameter_model[[1]]$model$covariates_title)]
@@ -77,4 +77,5 @@ ggplot(model_coefs) +
   geom_line(aes(x = date, y = coef, group = covariate, color = covariate)) +
   facet_wrap(~ covariate, scales = "free_y") +
   labs(title = model_dir)+
-  theme_minimal()
+  theme_minimal()+theme(axis.text.x = element_text(angle = -90, vjust = 0.5, hjust = 0))
+

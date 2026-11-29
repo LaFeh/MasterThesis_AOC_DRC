@@ -7,8 +7,8 @@ do_preparational_calculations = F
 add_streets_preparation =F
 # settings for grid
 
-add_streets = T
-add_nationalparks =T
+add_streets = F
+add_nationalparks =F
 add_waterways = T
 
 cell_size     <- 3000

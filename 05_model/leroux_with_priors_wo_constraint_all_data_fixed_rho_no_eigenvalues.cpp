@@ -11,21 +11,21 @@ Type objective_function<Type>::operator()() {
   DATA_IVECTOR(obs_idx);     // 0-based indices of observed (non-NA) rows
   // NOTE: eig_DmW is gone -- no more dense eigendecomposition of (D - W)
   
-  DATA_SCALAR(beta_prior_sd);
-  DATA_SCALAR(tau_prior_shape);
-  DATA_SCALAR(tau_prior_scale);
-  //DATA_SCALAR(logit_rho_prior_mean);
-  //DATA_SCALAR(logit_rho_prior_sd);
+  //DATA_SCALAR(beta_prior_sd);
+  //DATA_SCALAR(tau_prior_shape);
+  //DATA_SCALAR(tau_prior_scale);
+  DATA_VECTOR(betas);
+  DATA_SCALAR(rho);
+  DATA_SCALAR(tau);
   
   // ── Parameters ────────────────────────────────────────────────────────────
-  PARAMETER_VECTOR(beta);
+  //PARAMETER_VECTOR(beta);
   PARAMETER_VECTOR(phi);     // length N -- all areas, observed + missing
-  PARAMETER(log_tau);
+  //PARAMETER(log_tau);
   //PARAMETER(logit_rho);
-  
   // ── Derived ───────────────────────────────────────────────────────────────
-  Type tau = exp(log_tau);
-  Type rho = 0.6;//invlogit(logit_rho);
+  //Type tau = tau;
+  //Type rho = rho;
   
   int N = y.size();
   
@@ -66,27 +66,30 @@ Type objective_function<Type>::operator()() {
   // doesn't depend on any parameter and so doesn't affect the optimum,
   // gradients, or SEs -- only the raw nll value you'd see printed.)
   Type nll = density::GMRF(Q)(phi);
-  
+
   // ── Explicit priors ───────────────────────────────────────────────────────
-  for (int j = 0; j < beta.size(); j++) {
-    nll -= dnorm(beta(j), Type(0), beta_prior_sd, true);
-  }
+  //for (int j = 0; j < beta.size(); j++) {
+  //  nll -= dnorm(beta(j), Type(0), beta_prior_sd, true);
+  //}
   
-  nll -= dgamma(tau, tau_prior_shape, tau_prior_scale, true) +log(tau);
+  //nll -= dgamma(tau, tau_prior_shape, tau_prior_scale, true) +log(tau);
   //nll -= dnorm(logit_rho, logit_rho_prior_mean, logit_rho_prior_sd, true);
   
   // ── Likelihood (observed areas; NAs pre-filled with y=0,n=0 upstream) ────
-  vector<Type> eta = X * beta + phi;
+  vector<Type> eta = X * betas + phi;
   for (int k = 0; k < N; k++) {
     int i = k;
     nll -= dbinom_robust(y(i), n(i), eta(i), true);
   }
   
   // ── Report ────────────────────────────────────────────────────────────────
-  ADREPORT(tau);
-  ADREPORT(rho);
+  //ADREPORT(tau);
+  //ADREPORT(rho);
   REPORT(eta);
   REPORT(phi);
+  REPORT(betas);
+  REPORT(rho);
+  REPORT(tau);
   
   vector<Type> p = invlogit(eta);
   REPORT(p);

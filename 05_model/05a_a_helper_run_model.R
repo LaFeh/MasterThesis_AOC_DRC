@@ -1,33 +1,8 @@
-get_ipis_map <- function(date) {
-  
-  year <- substr(date, 1, 4)
-  month <- substr(date, 5, 6)
-  
-  month_names <- c(
-    "01" = "jan", "02" = "feb", "03" = "mar",
-    "04" = "apr", "05" = "may", "06" = "june",
-    "07" = "july", "08" = "aug", "09" = "sep",
-    "10" = "oct", "11" = "nov", "12" = "dec"
-  )
-  
-  file <- paste0(
-    "./data/IPIS_maps/", year, "/",
-    year, "_", month, "_", month_names[month],
-    "_M23_aoi_ipis.gpkg"
-  )
-  
-  if (file.exists(file)) {
-    read_sf(file)
-  } else {
-    NULL
-  }
-}
-
 
 run_model <- function(date,
                       data_lst, 
                       parameters,
-                      estimate_rho = list("rho_fixed" = 0.6),
+                      estimation_strategy,
                       cpp_file = paste0("./05_model/leroux_with_priors_wo_constraint_alldata"),
                       output_path = "leroux_with_priors_wo_constraint_alldata",
                       run_if_exists = FALSE){
@@ -48,9 +23,9 @@ run_model <- function(date,
     # instead of `for (int k = 0; k < N; k++)`. Otherwise NA rows (filled with
     # y=0) are silently scored as observed failures, which corrupts both the
     # fit and any downstream CV/IC comparison.
-    #try(dyn.unload(dynlib(cpp_file)), silent = TRUE)
-    #file.remove(paste0(cpp_file,".o"))
-    #file.remove(paste0(cpp_file,".dll"))
+    # try(dyn.unload(dynlib(cpp_file)), silent = TRUE)
+    # file.remove(paste0(cpp_file,".o"))
+    # file.remove(paste0(cpp_file,".dll"))
     
     #compile(paste0(cpp_file,".cpp"))
     cpp_file_load = gsub("//.","",cpp_file)
@@ -71,146 +46,69 @@ run_model <- function(date,
     cat("nll at start:", obj$fn(obj$par), "\n")
     cat("Gradient finite:", all(is.finite(obj$gr(obj$par))), "\n")
     
-    # ── 3. Optimise ──────────────────────────────────────────────────────────────
-    
-    
-    lower_bounds_beta = rep(-Inf, ncol(data_lst$X))
-    upper_bounds_beta = rep(Inf, ncol(data_lst$X))
-    
-    # FIX: parameters are now beta + log_tau only (rho is a fixed DATA_SCALAR,
-    # not estimated -- there is no logit_rho parameter any more). obj$par has
-    # length ncol(X) + 1, so lower/upper must match that -- the old extra
-    # bound (originally meant for logit_rho) is dropped.
-    fit <- nlminb(
-      start     = obj$par,
-      objective = obj$fn,
-      gradient  = obj$gr,
-      lower     = c(lower_bounds_beta, -12),  # bound log_tau
-      upper     = c(upper_bounds_beta,  6),
-      control   = list(iter.max = 5000, eval.max = 2000)
-    )
-    cat("Convergence:", fit$convergence, "\n")
-    cat("Message:", fit$message, "\n")
-    cat("Convergences:", obj$gr(fit$par), "\n")
-    
-    
-    # ── 11. Uncertainty ───────────────────────────────────────────────────────────
-    rep <- sdreport(obj, par.fixed = fit$par)
-    fixed = summary(rep, "fixed")    # beta, log_tau with SEs
-    #cat(fixed)
-    # full parameter vector: fixed + random modes
-    full_par <- obj$env$last.par.best
-    report_vals <- obj$report(full_par)
-    
-    
-    save(rep,file = paste0(output_path,"/",as.character(date),"_report.RData"))
-    save(report_vals,file = paste0(output_path,"/",as.character(date),"_report_vals.RData"))
-    
+    if(estimation_strategy =="free"){
+      # ── 3. Optimise ──────────────────────────────────────────────────────────────
+      
+      
+      lower_bounds_beta = rep(-Inf, ncol(data_lst$X))
+      upper_bounds_beta = rep(Inf, ncol(data_lst$X))
+      
+      # FIX: parameters are now beta + log_tau only (rho is a fixed DATA_SCALAR,
+      # not estimated -- there is no logit_rho parameter any more). obj$par has
+      # length ncol(X) + 1, so lower/upper must match that -- the old extra
+      # bound (originally meant for logit_rho) is dropped.
+      fit <- nlminb(
+        start     = obj$par,
+        objective = obj$fn,
+        gradient  = obj$gr,
+        lower     = c(lower_bounds_beta, -6,-6),  # bound log_tau
+        upper     = c(upper_bounds_beta,  6,6),
+        control   = list(iter.max = 10000, eval.max = 5000)
+      )
+      cat("Convergence:", fit$convergence, "\n")
+      cat("Message:", fit$message, "\n")
+      cat("Convergences:", obj$gr(fit$par), "\n")
+      
+      
+      # ── 11. Uncertainty ───────────────────────────────────────────────────────────
+      rep <- sdreport(obj, par.fixed = fit$par)
+      fixed = summary(rep, "fixed")    # beta, log_tau with SEs
+      #cat(fixed)
+      # full parameter vector: fixed + random modes
+      full_par <- obj$env$last.par.best
+      report_vals <- obj$report(full_par)
+      
+      
+      save(rep,file = paste0(output_path,"/",as.character(date),"_report.RData"))
+      save(report_vals,file = paste0(output_path,"/",as.character(date),"_report_vals.RData"))
+      
+      
+    } else if (estimation_strategy=="ma"){
+      
+      # fit <- nlminb(
+      #   start     = obj$par,
+      #   objective = obj$fn,
+      #   gradient  = obj$gr,
+      #   control   = list(iter.max = 5000, eval.max = 2000)
+      # )
+      # cat("Convergence:", fit$convergence, "\n")
+      # cat("Message:", fit$message, "\n")
+      # cat("Convergences:", obj$gr(fit$par), "\n")
 
+      #rep <- sdreport(obj, par.fixed = fit$par)
+      #fixed = summary(rep, "fixed")    # beta, log_tau with SEs
+      
+      full_par <- obj$env$last.par.best
+      report_vals <- obj$report(full_par)
+
+        
+      #save(rep,file = paste0(output_path,"/",as.character(date),"_report.RData"))
+      save(report_vals,file = paste0(output_path,"/",as.character(date),"_report_vals.RData"))
+
+    }
     
-    
+ 
   }
-
-  
-  # data$phi_w = rep$par.random
-  # data$phi_w_plogis = plogis(rep$par.random)
-  # betas = rep$par.fixed[names(rep$par.fixed)=="beta"]
-  # if(length(betas)>1){
-  #   betas_minus_intercept = betas[2:length(betas)]
-  #   X_minus_intercept = data_lst$X[, -1, drop = FALSE]
-  #   data$risk = plogis(X_minus_intercept %*% as.vector(betas_minus_intercept) + data$phi_w)
-  #   data$p_w = plogis(betas[1]+data$phi_w)
-  # } else{
-  #   data$risk = plogis(data$phi_w)
-  #   data$p_w = data$risk
-  # }
-  # 
-  # 
-  # 
-  # 
-  # 
-  # 
-  # compare_ipis = T
-  # if (compare_ipis){
-  #   
-  #   ipis_map <- get_ipis_map(date)
-  # 
-  #   
-  #   if (!is.null(ipis_map)) {
-  #   
-  #   
-  #     ipis_map = st_transform(st_union(ipis_map),st_crs(data))
-  #     aoc = st_union(data[which(data$risk>mean(data$risk)),])
-  #     #aoc_boundary_without_holes = nngeo::st_remove_holes(st_boundary(aoc))
-  #     
-  #     total_area = st_area(ipis_map)+st_area(aoc)
-  #     overlapping_area = sum(st_area(st_intersection(ipis_map, aoc)))
-  #     overlapping_percent = 2*overlapping_area / total_area
-  #     
-  #     #total_area_no_holes = st_area(ipis_map)+st_area(aoc_boundary_without_holes)
-  #     #overlapping_area_no_holes = sum(st_area(st_intersection(ipis_map, aoc_boundary_without_holes)))
-  #     #overlapping_percent_no_holes = 2*overlapping_area_no_holes / overlapping_percent_no_holes
-  #     
-  #     
-  #     cat(output_path)
-  #     saveRDS(overlapping_percent,paste0(output_path,"/overlapping_area_",as.character(date),".rds"))
-  #     #saveRDS(overlapping_percent_no_holes,paste0(output_path,"/overlapping_area_no_holes",as.character(date),".rds"))
-  #     
-  #     p <- ggplot2::ggplot() +
-  #       ggplot2::geom_sf(
-  #         data = st_as_sf(data),
-  #         fill = NA,
-  #         color = "black",
-  #         linewidth = 0.2
-  #       ) +
-  #       geom_sf(data = st_as_sf(aoc), fill = "blue", alpha = 0.5) +
-  #       geom_sf(data = st_as_sf(ipis_map), fill = "red", alpha = 0.5) +
-  #       theme_minimal() 
-  #     
-  #     ggsave(paste0(output_path,"/plots/",date,"_overlapping_area.png"),p)
-  #   }
-  #     
-  # }
-  # 
-  # 
-  # # data_only_aoc= data[which(data$p_w>mean(data$p_w)),]
-  # # data_only_aoc= data[which(data$phi_w >mean(data$phi_w )),]
-  # # data_only_aoc = st_union(data_only_aoc)
-  # # data_only_aoc = st_boundary(data_only_aoc)
-  # # 
-  # 
-  # data$p_mean   <- as.numeric(report_vals$p)
-  # data$phi_mean   <- as.numeric(plogis(report_vals$phi))
-  # data$eta_mean <- as.numeric(report_vals$eta)
-  # 
-  # 
-  # 
-  # tau = exp(fixed[,"Estimate"]["log_tau"])
-  # rho = plogis(fixed[,"Estimate"]["logit_rho"])
-  # cat("rho: ",rho)
-  # 
-  # library(ggplot2)
-  # p <- ggplot2::ggplot(data) +
-  #   geom_sf(aes(fill =  phi_mean)) +
-  #   scale_fill_viridis_c() +
-  #   theme_minimal()  +
-  #   ggtitle(paste0("tau: ",tau,"; rho: ",rho))
-  # 
-  # ggsave(paste0(output_path,"/plots/",date,"_phi.png"),p)
-  # 
-  # 
-  # p <- ggplot2::ggplot(data) +
-  #   geom_sf(aes(fill =  risk )) +
-  #   scale_fill_viridis_c() +
-  #   theme_minimal()  +
-  #   ggtitle(paste0("tau: ",tau,"; rho: ",rho))
-  # 
-  # ggsave(paste0(output_path,"/plots/",date,"_relative_risk.png"),p)
-  # 
-  # 
-  # 
-  # 
-
   
 }
 
@@ -220,8 +118,9 @@ run_model <- function(date,
 
 run_model_wrapper <- function(data,
                               data_mat_w,
+                              cpp_file,
                               model_covariates,
-                              estimate_rho,
+                              estimate_coefs,
                               date,
                               path_of_eigenvalue,
                               output_path,
@@ -317,9 +216,6 @@ run_model_wrapper <- function(data,
   all_dates = date
 
   
-  
-
-  
   X <- model.matrix(model_covariates, data) 
     
 
@@ -333,20 +229,11 @@ run_model_wrapper <- function(data,
   stopifnot(ncol(W_sp) == N)
 
 
+  
   # ── 6. Handle NAs in response ────────────────────────────────────────────────
   obs_idx  <- which(!is.na(data$control_binom)) - 1L   # 0-based for C++
   y_filled <- data$control_binom
   y_filled[is.na(y_filled)] <- 0
-
-  #weights_list = spdep::mat2listw(W_sp,style ="W",zero.policy=TRUE)
-  #moran_result <- spdep::moran.test(y_filled, weights_list, adjust = T)
-  #cat(moran_result[["estimate"]],"\n")
-
-  # fileConn<-file(paste0(output_path,"/settings.txt"))
-  # writeLines(as.character(names(moran_result)), fileConn)
-  # writeLines(as.character(moran_result), fileConn)
-  # close(fileConn)
-
 
 
   cat("Observed:", length(obs_idx), "/ Missing:", sum(is.na(data$control_binom)),
@@ -369,27 +256,35 @@ run_model_wrapper <- function(data,
     #logit_rho_prior_sd   = 0.32
     #rho = model_rho
   )
+  
+  
 
-  if ( c("model_rho") %in%names(estimate_rho)){
-    data_lst["rho"] = estimate_rho["model_rho"]
+  if (estimate_coefs["estimation_strategy"]=="ma"){
+    data_lst["rho"] = estimate_coefs["model_rho"]
+    data_lst["tau"] = estimate_coefs["model_tau"]
+    data_lst["betas"] = estimate_coefs["model_betas"]
 
-    cpp_file = paste0("./05_model/leroux_with_priors_wo_constraint_all_data_fixed_rho_no_eigenvalues")
+    #cpp_file = paste0("./05_model/leroux_with_priors_wo_constraint_all_data_fixed_rho_no_eigenvalues")
+    
+    parameters <- list(
+      phi       = rep(0, N)
+    )
 
-  } else{
-    data_lst["logit_rho_prior_mean"] = estimate_rho["model_logit_rho_prior_mean"]
-    data_lst["logit_rho_prior_sd"] = estimate_rho["model_logit_rho_prior_sd"]
+  } else if(estimate_coefs["estimation_strategy"]=="free"){
+    
+    data_lst["logit_rho_prior_mean"] = estimate_coefs["model_logit_rho_prior_mean"]
+    data_lst["logit_rho_prior_sd"] = estimate_coefs["model_logit_rho_prior_sd"]
+    
+    parameters <- list(
+      beta      = rep(0, ncol(X)),
+      phi       = rep(0, N),
+      log_tau   = 1,    # tau = 1
+      logit_rho = 0
+    )
 
-    cpp_file = paste0("./05_model/leroux_with_priors_wo_constraint_all_data_estimate_rho_no_eigenvalues")
+    #cpp_file = paste0("./05_model/leroux_with_priors_wo_constraint_all_data_estimate_rho_no_eigenvalues")
 
   }
-
-
-  parameters <- list(
-    beta      = rep(0, ncol(X)),
-    phi       = rep(0, N),
-    log_tau   = 1,    # tau = 1
-    logit_rho = 0
-  )
 
   
   
@@ -397,6 +292,7 @@ run_model_wrapper <- function(data,
             data_lst,
             parameters,
             cpp_file = cpp_file,
+            estimation_strategy = estimate_coefs["estimation_strategy"],
             output_path = output_path,
             run_if_exists = run_if_exists)
 

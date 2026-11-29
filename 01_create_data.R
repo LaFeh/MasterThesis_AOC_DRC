@@ -68,6 +68,11 @@ grid <- grid |>
   st_make_valid() |>
   st_buffer(0)
 
+grid$surface = "land"
+grid$code = NA
+grid$fclass = NA
+grid$name = NA
+grid$osm_id = NA
 # ============================================================
 # 4. ADD NATIONAL PARKS
 # ============================================================
