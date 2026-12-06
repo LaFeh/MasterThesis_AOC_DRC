@@ -29,7 +29,7 @@ admin <- read_sf("./data/cod_admin_boundaries.shp", layer = "cod_admin2") |>
 
 drc_m <- admin |> st_union() |>
   vect()  |> project("ESRI:102022") |>buffer(1000) 
-  #
+
 
 
 # ============================================================
@@ -73,6 +73,7 @@ grid$code = NA
 grid$fclass = NA
 grid$name = NA
 grid$osm_id = NA
+
 # ============================================================
 # 4. ADD NATIONAL PARKS
 # ============================================================
@@ -142,10 +143,10 @@ if(add_waterways){
   gpkg_path <- "./data/congo-democratic-republic-260530-free.gpkg/congo-democratic-republic.gpkg"
   
   water2 <- st_read(gpkg_path, layer = "gis_osm_waterways_free") |>
+    filter(fclass !="drain" & fclass != "stream") |>
     st_transform(st_crs(grid)) |>
-    st_crop(st_bbox(grid)) |> # only pick bigger rivers better, modelling throught the whole area
-    filter(fclass !="drain" & fclass != "stream")
-  
+    st_crop(st_bbox(grid)) # only pick bigger rivers better, modelling throught the whole area
+
   water3 <- st_read(gpkg_path, layer = "gis_osm_water_a_free") |>
     st_transform(st_crs(grid)) |>  st_crop(st_bbox(grid))|>
     st_cast("MULTIPOLYGON") |>
@@ -174,11 +175,8 @@ if(add_waterways){
 
   
   grid_without_water = remove_from_grid(grid,water_all)
- 
-  water_all$surface = "water"
   
-  # Clip water to grid boundary
-  #water_all_try     <- st_intersection(water_all, grid)
+  water_all$surface = "water"
   
   grid_boundary <- st_union(grid) |> st_make_valid()
   water_all     <- st_intersection(water_all, grid_boundary) |>
@@ -210,7 +208,7 @@ if(add_waterways){
   if (any(list_water_contains)){
     water_all = water_all[-unlist(water_self_contained[list_water_contains]),]
   }
-  water_all$surface = "water"
+  
   
   grid           <- rbind(grid_without_water, water_all)
   grid           <- grid[!st_is_empty(grid), ]
@@ -361,6 +359,7 @@ grid_final = grid_final%>%st_collection_extract("POLYGON")%>%st_cast(.,"POLYGON"
 grid_final$area = st_area(grid_final)
 grid_final$area
 grid_final = grid_final[which(grid_final$area>as_units(10,"m^2")),]
+
 equal_grids = st_equals(grid_final,retain_unique =T)
 equal_bol = sapply(equal_grids, function(x) length(x)>0)
 equal_rows = which(equal_bol)

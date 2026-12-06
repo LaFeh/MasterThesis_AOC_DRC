@@ -15,6 +15,9 @@ library(exactextractr)
 # Clean the streams away from surface friction dataset
 clean_stream = T
 
+
+grid = read_sf(paste0("./data/",name_of_grid))
+
 if(clean_stream){
   tif_path <-'./data/travel_time_friction_surface_removed_streams.tif' 
 } else {
@@ -23,7 +26,7 @@ if(clean_stream){
 
 mix_time=rast(tif_path)
 
-grid = read_sf(paste0("./data/",name_of_grid))
+
 
 grid = st_transform(grid,st_crs(mix_time))
 
@@ -110,13 +113,14 @@ mix_time_crop_grufs <- crop(
 )
 rm(mix_time_grufs)
 
-lg_mix_time_crop_grufs=log(mix_time_crop_grufs)
+#lg_mix_time_crop_grufs=log(mix_time_crop_grufs)
 
 summary_grufs <- exactextractr::exact_extract(mix_time_crop_grufs, grid, 'mean')
 grid$mix_time_mean_grufs <- summary_grufs
 grid$lg_mix_time_mean_grufs = log(grid$mix_time_mean_grufs)
 
 
+grid%>%st_drop_geometry()%>%group_by(surface)%>%summarise(max(mix_time_mean_grufs,na.rm =T))
 # 
 # plot(grid[,c("lg_mix_time_mean_grufs")])
 

@@ -33,9 +33,9 @@ all_months = c(paste0("0",1:9),10:12)
 #all_months = c(paste0("0",2:9),10:12)
 all_years = c(2024,2025)
 all_dates= c(paste0(all_years[1], all_months),paste0(all_years[2], all_months))
-all_years = c(2025)
-all_dates= c(paste0(all_years[1], all_months))
-
+#all_years = c(2025)
+#all_dates= c(paste0(all_years[1], all_months))
+#all_dates = all_dates[1]
 
 quality = T
 parameter_grid = lapply(parameter_grid, function(x){x$model$dates_to_run = all_dates; return(x)})
@@ -46,8 +46,9 @@ names(parameter_grid)
 
 
 run_if_exists = T
+parameter_grid=parameter_grid["grid_surface_3000_water_park_street_3000_TRUE_grufs_first_FALSE_FALSE_free_Intercept"]
 
-parameter_grid=parameter_grid["grid_surface_3000_water_TRUE_grufs_first_FALSE_FALSE_free_Intercept"]
+#parameter_grid=parameter_grid["grid_surface_3000_water_TRUE_grufs_first_FALSE_FALSE_free_Intercept"]
 #parameter_grid = parameter_grid[grepl("estimaterho",names(parameter_grid))]
 #parameter_grid = parameter_grid[names(parameter_grid) != "wostreets_first_degree_no_dist_cov_lead_events_fatalities_estimaterho"]
 
@@ -196,10 +197,49 @@ for (model_name in names(parameter_grid)){
       data_file_name_one_date  = paste0("./data/data_for_prediction/",name_of_final_data,"/",date,"_events.RData")
       load(data_file_name_one_date)
       
+      # Problem ist zwischen 140:148
+      # this works
+      #rv_1 = c(2534, 3180  ,3974 , 4346  ,6526 , 7550 , 7620 , 7626 , 7728  ,8368, 17419, 17480 ,17513 ,17543 ,17550 ,17564, 17573 ,21669, 28893)
+      #rv_1 = c(2534, 3180  ,3974 , 4346  ,6526 , 7550 , 7620 ) this does create the problem
+      #rv_1 = c(7626 , 7728  ,8368, 17419, 17480 ,17513 ,17543 )  this also creates the problem
+      #rv_1 = c(7626 , 7728  ,8368, 17419, 17480 ,17513 ,17543 ,2534, 3180  ,3974 , 4346  ,6526 , 7550 , 7620 )  # this works
+      #rv_1 = c(21669,2534,6526,8368 )# these are the mose far away but we still have the problem
       
+      #rv_1 = c(2534, 3180  ,3974 , 4346 , 17419, 17480 ,17513 ,17543 ,17550 ,17564, 17573 ,21669, 28893)# rv_1 of only the ones not in nordkivu # this removes the issue
+      # the ones with the highest sum of weights is 17419 and 28893, the max is kinda similar of a ll of them
+      rv_1 = c(17419,28893) # removing only those two works. now i just want to try how about removing only the highest sum of w
+      #rv_1 = c(17419) # removing only those two works. now i just want to try how about removing only the highest sum of w
+      # only removing this also works
+      
+      
+      # 202509, all sum over 7
+      # rv_1 = c(17419,18687 ,20484, 20493,21276 ,21339 ,
+      #          22031,22037,22770,23007,23591,26658,26718,
+      #          27148,28763,28893) removing all of these works ( but i set them 0 not NA)
+      # removing from rv_1 all that have a sum over 10
+      # rv_1 = c( 20484, 20493 ,21339 ,
+      #          22031,23007,23591,26718,
+      #          27148,28893) # this is creating the one big cluster solets do it reverse add only all the big ones
+      # rv_1 = c(17419,18687 ,21276 ,
+      #          22770,26658,
+      #          28763) this is also creating one big cluster
+      
+      # rv_1 = c(17419,18687 ,20484, 20493,21276 ,21339 ,
+      #          22031,22037,22770,23007,23591,26658,26718,
+      #          27148,28763,28893)# trying to divide all by 2
+      #
+      # noq trying to remove only the pairs:
+      rv_1 = c(2468 ,20493,5538 ,21341 ,5476,5538 ,4343   ,
+               4344 ,20774 ,22770,3174  ,28763 ,3218,
+               21339  ,7511,7550,5414  ,21187 ,
+               5124,29357)#
+      
+      #data[rv_1,"control_binom"] = NA
       data_mat_w <- readRDS(path_of_adjacency_matrix)
-      
-      
+      #data_mat_w[rv_1,] =0#data_mat_w[rv_1,]/2
+      #data_mat_w[,rv_1] =0 #data_mat_w[,rv_1]/2
+     # k = lapply(rv_1,function(x){data_mat_w[x,data_mat_w[x,]!=0]})
+      #k = lapply(rv_1,function(x){sum(data_mat_w[x,])})
       if(model_estimation_strategy=="free"){
         estimate_coefs = list("estimation_strategy" = model_estimation_strategy,
                             "model_rho" =  NULL,

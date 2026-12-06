@@ -79,7 +79,7 @@ calculate_weight <- function(start_point, #
     
   }else{
 
-    w <- 1 / (1+m)
+    w <- (1 / (1+m))
     
   }
   

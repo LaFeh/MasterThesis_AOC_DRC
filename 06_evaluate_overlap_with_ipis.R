@@ -164,7 +164,7 @@ all_months = c(paste0("0",1:9),10:12)
 all_years = c(2024,2025)
 all_dates= c(paste0(all_years[1], all_months),paste0(all_years[2], all_months))
 
-all_dates <- "202512"
+all_dates <- "202509"
 
 run_if_exists = T
 
@@ -182,12 +182,6 @@ for(final_gridname in final_gridname_vec){
   )
 
 
-  all_months = c(paste0("0",1:9),10:12)
-  all_years = c(2024,2025)
-  all_dates= c(paste0(all_years[1], all_months),paste0(all_years[2], all_months))
-  datex = all_dates[1]
-
-  
   # ============================================================
   # Find existing model directories
   # ============================================================
@@ -238,8 +232,9 @@ for(final_gridname in final_gridname_vec){
 
   #jobs = jobs[jobs$date =="202409",]
   #jobs = jobs[jobs$model_name =="grid_surface_3000_water_park_street_3000_TRUE_grufs_first_FALSE_FALSE_free_lead_civilians",]
-  
+
   load(paste0("./data/data_for_prediction/grid_surface_3000_TRUE/202401_events.RData"))
+  
   data_subset <- data[data$name == "Nord-Kivu", ]
   unioned_data <- st_union(data)
   total_boundary <- st_boundary(

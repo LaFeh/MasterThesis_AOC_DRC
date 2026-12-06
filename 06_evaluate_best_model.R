@@ -163,7 +163,7 @@ df_overlap%>%filter(metric=="precision_pure")%>%group_by(dir,dir_num)%>%summaris
 # contested ###
 ###############
 
-name = "dice_coef"
+name = "dice_coef_pure"
 df_overlap%>%filter(metric==name)%>%group_by(dir,dir_num)%>%summarise(mn_overlap_area = mean(overlap_area,na.rm =T))%>%arrange(mn_overlap_area)
 
 ggplot2::ggplot(df_overlap%>%filter(metric==name)) +

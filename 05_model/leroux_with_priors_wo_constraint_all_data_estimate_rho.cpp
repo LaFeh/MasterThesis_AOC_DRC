@@ -72,9 +72,10 @@ template<class Type>
     // ── Likelihood (observed areas only) ─────────────────────────────────────
     
     // Weakly informative prior on beta
-    
+
     // ── Explicit priors ─────────────────────────────────────────────────────────
-    for (int j = 0; j < beta.size(); j++) {
+    nll -= dnorm(beta(0), Type(-7), Type(1.5), true);   
+    for (int j = 1; j < beta.size(); j++) {
       nll -= dnorm(beta(j), Type(0), beta_prior_sd, true);
     }
     
