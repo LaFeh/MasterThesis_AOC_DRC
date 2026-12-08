@@ -168,7 +168,7 @@ if(add_waterways){
   
   # Remove empty geometries
   df2_no_overlap <- df2_no_overlap[!st_is_empty(df2_no_overlap), ]
-  df2_no_overlap = st_buffer(df2_no_overlap, units::set_units(1, "m"))
+  df2_no_overlap = st_buffer(df2_no_overlap, units::set_units(15, "m"))
   # Combine
   water_all <- rbind(water_result[,c("osm_id","code","fclass","name")], df2_no_overlap[,c("osm_id","code","fclass","name")])
 
