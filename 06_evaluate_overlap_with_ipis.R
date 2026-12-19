@@ -164,7 +164,6 @@ all_months = c(paste0("0",1:9),10:12)
 all_years = c(2024,2025)
 all_dates= c(paste0(all_years[1], all_months),paste0(all_years[2], all_months))
 
-all_dates <- "202512"
 
 run_if_exists = T
 
@@ -212,7 +211,7 @@ for(final_gridname in final_gridname_vec){
 
   #load(paste0("./data/data_for_prediction/",model_dir[[1]]$final_data_name,"/",datex,"_events.RData"))
 
-
+  parameter_grid["grid_surface_3000_water_TRUE_grufs_first_FALSE_FALSE_ma_Intercept"] = NULL
   
   params_grid_valid = names(parameter_grid)[sapply(parameter_grid,function(x) any(grepl(x,model_dirs)))]
 
