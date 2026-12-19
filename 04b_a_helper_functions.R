@@ -59,7 +59,7 @@ calculate_weight <- function(start_point, #
 
   # average of traveltime distance
   m <- sapply(seq_along(end_point),function(x) base::sum(travel_time[start_point],
-                                                         travel_time[end_point[[x]]],
+                                                         travel_time[start_point],
                                                          travel_time[intermediaries[[x]]],na.rm =T) / (length(travel_time[intermediaries[[x]]]) + 2))  
   
   
@@ -79,7 +79,7 @@ calculate_weight <- function(start_point, #
     
   }else{
 
-    w <- 1 / (1+m)
+    w <- 1 / (m)
     
   }
   
