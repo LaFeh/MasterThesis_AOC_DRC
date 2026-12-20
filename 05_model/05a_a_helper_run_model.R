@@ -83,7 +83,7 @@ run_model <- function(date,
       save(report_vals,file = paste0(output_path,"/",as.character(date),"_report_vals.RData"))
       
       
-    } else if (estimation_strategy=="ma"){
+    } else if (estimation_strategy %in% c("ma","fix")){
       
       # fit <- nlminb(
       #   start     = obj$par,
@@ -259,7 +259,7 @@ run_model_wrapper <- function(data,
   
   
 
-  if (estimate_coefs["estimation_strategy"]=="ma"){
+  if (estimate_coefs["estimation_strategy"] %in% c("ma","fix")){
     data_lst["rho"] = estimate_coefs["model_rho"]
     data_lst["tau"] = estimate_coefs["model_tau"]
     data_lst["betas"] = estimate_coefs["model_betas"]

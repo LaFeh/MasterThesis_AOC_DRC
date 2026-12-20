@@ -1,4 +1,4 @@
-#detach("package:here", unload = TRUE)
+detach("package:here", unload = TRUE)
 setwd("~/MasterThesis_AOC_DRC")
 library(here)
 here::here()
@@ -8,7 +8,7 @@ add_streets_preparation =F
 # settings for grid
 
 add_streets = F
-add_nationalparks =F
+add_nationalparks =T
 add_waterways = T
 
 cell_size     <- 3000

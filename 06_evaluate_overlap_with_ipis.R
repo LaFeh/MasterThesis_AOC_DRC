@@ -110,7 +110,7 @@ source("./04b_a_helper_functions.R")
 # Prepare data
 # ============================================================
 
-concave_hull = F
+bol_concave_hull = F
 
 covariates_list = create_covariates_list()
 
@@ -483,7 +483,7 @@ for(final_gridname in final_gridname_vec){
         st_make_valid() |>
         st_collection_extract("POLYGON")
       
-      if(concave_hull){
+      if(bol_concave_hull){
         
         aoc_concave_hull <-  tryCatch({
           
@@ -568,10 +568,10 @@ for(final_gridname in final_gridname_vec){
             st_union()
           
           
-          return(aoc_concave_hull)
+          aoc_concave_hull
           
         }, error = function(e1) {
-          stop("Both methods failed. First: ", conditionMessage(e1))
+          stop(conditionMessage(e1))
         })
       }
       
@@ -605,7 +605,7 @@ for(final_gridname in final_gridname_vec){
       )
       
       
-      save(file = "~/MasterThesis_AOC_DRC_OLDBEST/new_data_new_style.RData",aoc_wo_holes)
+     # save(file = "~/MasterThesis_AOC_DRC_OLDBEST/new_data_new_style.RData",aoc_wo_holes)
       tryCatch({
         
         
@@ -670,9 +670,7 @@ for(final_gridname in final_gridname_vec){
             area_overlap_pure,
             ipis_area_uncontested
           )
-        
-        
-        
+
         recall_uncontested <-
           recall(
             area_overlap_uncontested,
@@ -686,7 +684,7 @@ for(final_gridname in final_gridname_vec){
         
         
         
-        if(concave_hull){
+        if(bol_concave_hull){
           
           overlap_concave_hull = st_intersection(st_simplify(aoc_concave_hull),st_simplify(ipis_map_contested))
           area_overlap_concave_hull = st_area(overlap_concave_hull)

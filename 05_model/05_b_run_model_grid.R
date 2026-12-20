@@ -209,8 +209,7 @@ for (model_name in names(parameter_grid)){
                             "model_logit_rho_prior_mean" = model_logit_rho_prior_mean,
                             "model_logit_rho_prior_sd" = model_logit_rho_prior_sd
         )
-        estimate_coefs = estimate_coefs[sapply(estimate_coefs,function(x) !is.null(x))]
-        
+
       }else if(model_estimation_strategy=="ma"){
         
         estimate_coefs = list("estimation_strategy" = model_estimation_strategy,
@@ -221,9 +220,18 @@ for (model_name in names(parameter_grid)){
                               "model_logit_rho_prior_sd" = NULL
         )
         
-        estimate_coefs = estimate_coefs[sapply(estimate_coefs,function(x) !is.null(x))]
+
+      }else if(model_estimation_strategy=="fix"){
         
+        estimate_coefs = list("estimation_strategy" = model_estimation_strategy,
+                              "model_rho" =  model_rho,
+                              "model_tau" = model_tau,
+                              "model_betas" =  model_betas,
+                              "model_logit_rho_prior_mean" = NULL,
+                              "model_logit_rho_prior_sd" = NULL
+        )
       }
+      estimate_coefs = estimate_coefs[sapply(estimate_coefs,function(x) !is.null(x))]
       
       
       run_model_wrapper(data,

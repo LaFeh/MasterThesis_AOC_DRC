@@ -8,24 +8,9 @@ get_rep_list <- function(model_dir_free,dates){
       load(
         paste0(model_dir_free, "/", datex, "_report.RData")
       )
-
-    
-    # load(
-    #   paste0(model_dir, "/", datex, "_report_vals.RData"),
-    #   envir = environment()
-    # )
-    # 
-    # 
-    # load(paste0("./data/data_for_prediction/",final_gridname,"/",datex,"_events.RData"))
-    
-    
-    #rep_list[[datex]]["rep"]=list(rep)
-    #rep_list[[datex]]["rep_vals"]=report_vals
     
     rep_list[[datex]]["tau"] = rep$value["tau"]
     rep_list[[datex]]["rho"] = rep$value["rho"]
-    
-    
     rep_list[[datex]]["betas"] <- list(rep$par.fixed[names(rep$par.fixed) == "beta"])
     
     

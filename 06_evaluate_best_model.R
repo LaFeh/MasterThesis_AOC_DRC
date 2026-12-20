@@ -35,6 +35,7 @@ add_results_to_df <-function(df,files,model_dir,metric){
 # ============================================================
 covariates_list = create_covariates_list()
 
+parameter_grid = parameter_grid[!grepl("total",names(parameter_grid))]
 
 model_dirs = file.path("~/MasterThesis_AOC_DRC/05_model",paste0("model_",names(parameter_grid)))
 
