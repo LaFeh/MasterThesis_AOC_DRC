@@ -35,22 +35,21 @@ all_years = c(2024,2025)
 #all_dates= c(paste0(all_years[1], all_months),paste0(all_years[2], all_months))
 #all_years = c(2025)
 all_dates= c(paste0(all_years[1], all_months))
-
+all_dates = c("202408","202409","202410","202411","202412","202501", "202502")
 
 quality = T
 parameter_grid = lapply(parameter_grid, function(x){x$model$dates_to_run = all_dates; return(x)})
 
-names(parameter_grid)
-
-
-parameter_grid = parameter_grid[14:17]
-
+parameter_grid = parameter_grid[grepl("water_park_street",names(parameter_grid))]
+parameter_grid = parameter_grid[grepl("free",names(parameter_grid))]
+parameter_grid = parameter_grid[!grepl("total",names(parameter_grid))]
 
 run_if_exists = T
 
 #parameter_grid=parameter_grid["grid_surface_3000_water_TRUE_grufs_first_FALSE_FALSE_free_Intercept"]
 #parameter_grid = parameter_grid[grepl("estimaterho",names(parameter_grid))]
 #parameter_grid = parameter_grid[names(parameter_grid) != "wostreets_first_degree_no_dist_cov_lead_events_fatalities_estimaterho"]
+model_name = names(parameter_grid)
 
 for (model_name in names(parameter_grid)){
   

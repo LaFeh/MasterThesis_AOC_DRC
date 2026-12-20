@@ -43,8 +43,8 @@ run_model <- function(date,
     
     
     # Quick sanity check
-    cat("nll at start:", obj$fn(obj$par), "\n")
-    cat("Gradient finite:", all(is.finite(obj$gr(obj$par))), "\n")
+    #cat("nll at start:", obj$fn(obj$par), "\n")
+    #cat("Gradient finite:", all(is.finite(obj$gr(obj$par))), "\n")
     
     if(estimation_strategy =="free"){
       # ── 3. Optimise ──────────────────────────────────────────────────────────────
@@ -67,7 +67,7 @@ run_model <- function(date,
       )
       cat("Convergence:", fit$convergence, "\n")
       cat("Message:", fit$message, "\n")
-      cat("Convergences:", obj$gr(fit$par), "\n")
+      #cat("Convergences:", obj$gr(fit$par), "\n")
       
       
       # ── 11. Uncertainty ───────────────────────────────────────────────────────────
@@ -209,7 +209,7 @@ run_model_wrapper <- function(data,
   #stopifnot(all(is.finite(eig_DmW)))
   cat("All dimension checks passed.\n")
 
-  load(file = "./data/acled_conflict_mnth.RData")
+  #load(file = "./data/acled_conflict_mnth.RData")
 
 
 
