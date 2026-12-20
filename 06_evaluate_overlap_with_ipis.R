@@ -110,16 +110,18 @@ source("./04b_a_helper_functions.R")
 # Prepare data
 # ============================================================
 
+concave_hull = F
+
 covariates_list = create_covariates_list()
 
 cell_size = 3000 
-gridname1 <- create_grid_name(
-  add_streets = T,
-  add_nationalparks = T,
-  add_waterways = T,
-  street_size = 6000,
-  cell_size = cell_size
-)
+# gridname1 <- create_grid_name(
+#   add_streets = T,
+#   add_nationalparks = T,
+#   add_waterways = T,
+#   street_size = 6000,
+#   cell_size = cell_size
+# )
 
 gridname1 <- create_grid_name(
   add_streets = F,
@@ -163,14 +165,13 @@ final_gridname_vec = c(final_gridname_vec1)
 all_months = c(paste0("0",1:9),10:12)
 all_years = c(2024,2025)
 all_dates= c(paste0(all_years[1], all_months),paste0(all_years[2], all_months))
-
-#all_dates <- "202509"
+all_dates = c("202408","202409","202410","202411","202412","202501")
 
 run_if_exists = T
 
-
 for(final_gridname in final_gridname_vec){
   
+  parameter_grid = parameter_grid["grid_surface_3000_water_park_street_3000_TRUE_grufs_first_FALSE_FALSE_free_lead_rv_battles_civilians"]
   
   
   bol_model = sapply(parameter_grid,function(x) {x$final_data_name==final_gridname})
@@ -180,6 +181,9 @@ for(final_gridname in final_gridname_vec){
     "~/MasterThesis_AOC_DRC/05_model/model_",
     names(model_dir)
   )
+  
+  
+  
   
   
   # ============================================================
@@ -206,10 +210,11 @@ for(final_gridname in final_gridname_vec){
   
   #load(paste0("./data/data_for_prediction/",model_dir[[1]]$final_data_name,"/",datex,"_events.RData"))
   
+  # parameter_grid["grid_surface_3000_water_TRUE_grufs_first_FALSE_FALSE_ma_Intercept"] = NULL
+  # parameter_grid["grid_surface_3000_water_park_street_3000_TRUE_grufs_first_FALSE_FALSE_free_lead_civilians"] = NULL
   
-  
-  params_grid_valid = names(parameter_grid)[sapply(parameter_grid,function(x) any(grepl(x,model_dirs)))]
-  
+  params_grid_valid = names(parameter_grid)
+  #params_grid_valid = names(parameter_grid)[sapply(parameter_grid,function(x) any(grepl(x,model_dirs)))]
   estimation_strategies = sapply(parameter_grid[params_grid_valid],function(x) x$model$estimation_strategy)
   
   model_idx = 1:length(params_grid_valid)
@@ -233,27 +238,29 @@ for(final_gridname in final_gridname_vec){
   #jobs = jobs[jobs$date =="202409",]
   #jobs = jobs[jobs$model_name =="grid_surface_3000_water_park_street_3000_TRUE_grufs_first_FALSE_FALSE_free_lead_civilians",]
   
-  load(paste0("./data/data_for_prediction/grid_surface_3000_TRUE/202401_events.RData"))
-  
+  load(paste0("./data/data_for_prediction/grid_surface_3000_TRUE/202501_events.RData"))
+  gpkg_path <- "./data/congo-democratic-republic-260530-free.gpkg/congo-democratic-republic.gpkg"
+  water3 <- st_read(gpkg_path, layer = "gis_osm_water_a_free") |>
+    st_transform(st_crs(data)) |>  st_crop(st_bbox(data))|>
+    st_cast("MULTIPOLYGON") |>
+    st_cast("POLYGON")
+  water3$area = st_area(water3)
+  lakes = water3[water3$area %in% sort(water3$area,decreasing = T)[1:4],]
+  unioned_lakes <- st_union(lakes  )
   data_subset <- data[data$name == "Nord-Kivu", ]
   unioned_data <- st_union(data)
   total_boundary <- st_boundary(
     unioned_data
   )
-  unioned_lakes <- st_union(
-    data[
-      data$surface == "water" &
-        data$fclass == "water",
-    ]
-  )
+  
   
   
   
   # Number of workers
   # Use parallelly::availableCores() - 1 if you want to leave one core free
-  n_workers <- 14 #max(1, parallelly::availableCores() - 1)
+  n_workers <- 1 #max(1, parallelly::availableCores() - 1)
   
-  plan(multisession, workers = n_workers)
+  #plan(multisession, workers = n_workers)
   #plan(sequential)
   
   results <- future_lapply(
@@ -391,7 +398,7 @@ for(final_gridname in final_gridname_vec){
       # --------------------------------------------------
       # Prepare comparison area
       # --------------------------------------------------
-      print("here")
+      
       
       tolerance <- cell_size
       
@@ -423,118 +430,135 @@ for(final_gridname in final_gridname_vec){
           .groups = "drop"
         )
       
-      clusters$area <- units::drop_units(
-        st_area(clusters)
-      )
+      # clusters$area <- units::drop_units(
+      #   st_area(clusters)
+      # )
       
-      aoc <- clusters[
-        clusters$area == max(clusters$area),
-      ]
+      aoc <- st_union(clusters)
+      # [
+      #   clusters$area == max(clusters$area),
+      # ]
       
       aoc_wo_holes <- nngeo::st_remove_holes(aoc)
       print("here2")
-      # --------------------------------------------------
-      # Prepare boundary
-      # --------------------------------------------------
       
-      
-      bounding_box_aoc <- st_bbox(
-        aoc_wo_holes
-      )
-      
-      cropped_boundary <- st_crop(
-        total_boundary,
-        bounding_box_aoc
-      )
-      
-      buffered_cropped_boundary <- st_buffer(
-        cropped_boundary,
-        1
-      )
-      
-      aoc_and_boundary <- st_union(
-        buffered_cropped_boundary,
-        aoc
-      )
-      
-      aoc_without_holes <- nngeo::st_remove_holes(
-        aoc_and_boundary
-      )
       
       # --------------------------------------------------
       # Remove lakes
       # --------------------------------------------------
       print("here3")
       
-      unioned_lakes_boundary <- st_union(
-        unioned_lakes,
-        buffered_cropped_boundary
-      )
+      # unioned_lakes_boundary <- st_union(
+      #   unioned_lakes,
+      #   buffered_cropped_boundary
+      # )
       
-      print("here3.1")
-      aoc_without_holes <- st_difference(
-        aoc_without_holes,
-        unioned_lakes_boundary
-      )
+      
       
       aoc_wo_holes <- st_difference(
         aoc_wo_holes,
-        unioned_lakes_boundary
+        unioned_lakes
       )
-      print("here3.2")
       
-      aoc <- st_difference(
+      
+      aoc_without_lakes <- st_difference(
         aoc,
-        unioned_lakes_boundary
+        unioned_lakes
       )
       
       # Remove empty geometries
       aoc <- aoc[!st_is_empty(aoc), ]
+      aoc_without_lakes <- aoc[!st_is_empty(aoc_without_lakes), ]
       
       # Filter by area
       aoc = aoc[units::drop_units(st_area(aoc)) > 10,]
+      aoc_without_lakes = aoc_without_lakes[units::drop_units(st_area(aoc_without_lakes)) > 10,]
       
       print("here4")
-      aoc <- aoc|> st_union()
+      aoc <- aoc |>
+        st_make_valid() |>
+        st_collection_extract("POLYGON")
       
-      aoc_concave_hull <- tryCatch({
+      aoc_without_lakes <- aoc_without_lakes |>
+        st_make_valid() |>
+        st_collection_extract("POLYGON")
+      
+      if(concave_hull){
         
-        aoc2 <- aoc |> nngeo::st_remove_holes()
-        
-        aoc2 <- aoc2[units::drop_units(st_area(aoc2)) > 10, ]
-        
-        table(sf::st_geometry_type(aoc2), useNA = "always")
-        
-        aoc_concave_hull <- aoc2 |>
-          st_union() |>
-          geos::geos_concave_hull_of_polygons(
-            ratio = .1,
-            allow_holes = FALSE,
-            is_tight = FALSE
-          ) |>
-          st_as_sfc()
-        
-        return(aoc_concave_hull)
-        
-      }, error = function(e1) {
-        
-        tryCatch({
+        aoc_concave_hull <-  tryCatch({
           
-          aoc3 <- aoc |>
+          aoc3 <- aoc |> nngeo::st_remove_holes()|>
             st_cast("MULTIPOLYGON") |>
             st_cast("POLYGON")
           
-          aoc3 <- aoc3[units::drop_units(st_area(aoc3)) > 10, ]
+          aoc3 <- st_difference(
+            aoc3,
+            unioned_lakes
+          )|>
+            st_collection_extract("POLYGON")|>
+            st_cast("POLYGON")
+          
+          
+          
+          # 1. Find all neighbouring geometries within 2*3 km
+          neighbours <- st_is_within_distance(
+            aoc3,
+            aoc3,
+            dist = units::set_units(2*3000, "m")
+          )
+          
+          # 2. Initialise union-find structure
+          n <- length(aoc3)
+          parent <- seq_len(n)
+          
+          # 3. Find function with path compression
+          find_root <- function(x) {
+            while (parent[x] != x) {
+              parent[x] <<- parent[parent[x]]
+              x <- parent[x]
+            }
+            x
+          }
+          
+          # 4. Union connected areas
+          for (i in seq_len(n)) {
+            for (j in neighbours[[i]]) {
+              
+              if (i < j) {
+                root_i <- find_root(i)
+                root_j <- find_root(j)
+                
+                if (root_i != root_j) {
+                  parent[root_j] <- root_i
+                }
+              }
+            }
+          }
+          
+          # 5. Assign final cluster IDs
+          groups <- vapply(seq_len(n), find_root, integer(1))
+          
+          # 
+          # 6. Union geometries within clusters
+          aoc3_union <- st_as_sf(aoc3) %>%
+            mutate(group = match(groups, unique(groups))) %>%
+            group_by(group) %>%
+            summarise(.groups = "drop") %>%
+            ungroup()
+          
           
           concave_hull <- st_concave_hull(
-            st_union(aoc3),
+            aoc3_union,
             ratio = .1,
             allow_holes = FALSE
           )
           
-          combination <- st_union(concave_hull, aoc3)
+          combination <- st_union(concave_hull, aoc3)%>%
+            st_collection_extract("POLYGON")
           
-          aoc_concave_hull <- combination |>
+          comb = st_union(combination) %>%st_difference(unioned_lakes)
+          
+          aoc_concave_hull <- comb |>
             nngeo::st_remove_holes() |>
             st_boundary() |>
             st_union() |>
@@ -543,13 +567,14 @@ for(final_gridname in final_gridname_vec){
             st_collection_extract("POLYGON") |>
             st_union()
           
+          
           return(aoc_concave_hull)
           
-        }, error = function(e2) {
-          stop("Both methods failed. First: ", conditionMessage(e1),
-               " | Fallback: ", conditionMessage(e2))
+        }, error = function(e1) {
+          stop("Both methods failed. First: ", conditionMessage(e1))
         })
-      })
+      }
+      
       
       
       # --------------------------------------------------
@@ -580,30 +605,25 @@ for(final_gridname in final_gridname_vec){
       )
       
       
-      
+      save(file = "~/MasterThesis_AOC_DRC_OLDBEST/new_data_new_style.RData",aoc_wo_holes)
       tryCatch({
         
         
-        
-        overlap = st_intersection(st_simplify(aoc_without_holes),st_simplify(ipis_map_contested))
-        area_overlap = st_area(overlap)
-        
+        aoc =st_union(aoc)
         overlap_pure = st_intersection(st_simplify(aoc),st_simplify(ipis_map_uncontested))
         area_overlap_pure = st_area(overlap_pure)
         
+        aoc_wo_holes =st_union(aoc_wo_holes)
         overlap_uncontested = st_intersection(st_simplify(aoc_wo_holes),st_simplify(ipis_map_uncontested))
         area_overlap_uncontested = st_area(overlap_uncontested)
         
-        overlap_concave_hull = st_intersection(st_simplify(aoc_concave_hull),st_simplify(ipis_map_contested))
-        area_overlap_concave_hull = st_area(overlap_concave_hull)
         
         prediction_area_pure = st_area(aoc)
-        prediction_area = st_area(aoc_without_holes)
         prediction_area_uncontested = st_area(aoc_wo_holes)
-        prediction_area_concave_hull = st_area(aoc_concave_hull)
         
         ipis_area_contested = st_area(ipis_map_contested)
         ipis_area_uncontested = st_area(ipis_map_uncontested)
+        
         
         dice_coefficient_pure <-
           dice_coefficient(
@@ -612,12 +632,6 @@ for(final_gridname in final_gridname_vec){
             prediction_area_pure
           )
         
-        dice_coefficient_contested <-
-          dice_coefficient(
-            area_overlap,
-            ipis_area_contested,
-            prediction_area
-          )
         
         dice_coefficient_uncontested <-
           dice_coefficient(
@@ -626,17 +640,10 @@ for(final_gridname in final_gridname_vec){
             prediction_area_uncontested
           )
         
-        dice_coefficient_concave_hull <-
-          dice_coefficient(
-            area_overlap_concave_hull,
-            ipis_area_contested,
-            prediction_area_concave_hull
-          )
+        
         
         saveRDS(dice_coefficient_pure, file = file.path(model_dir,paste0(date,"_dice_coef_pure.rds")))
-        saveRDS(dice_coefficient_contested, file = file.path(model_dir,paste0(date,"_dice_coef_contested.rds")))
         saveRDS(dice_coefficient_uncontested, file = file.path(model_dir,paste0(date,"_dice_coef_unconstested.rds")))
-        saveRDS(dice_coefficient_concave_hull, file = file.path(model_dir,paste0(date,"_dice_coef_concave_hull.rds")))
         
         # precision
         
@@ -646,12 +653,6 @@ for(final_gridname in final_gridname_vec){
             prediction_area_pure
           )
         
-        precision_contested <-
-          precision(
-            area_overlap,
-            prediction_area
-          )
-        
         precision_uncontested <-
           precision(
             area_overlap_uncontested,
@@ -659,16 +660,8 @@ for(final_gridname in final_gridname_vec){
             
           )
         
-        precision_concave_hull <-
-          precision(
-            area_overlap_concave_hull,
-            prediction_area_concave_hull
-          )
-        
         saveRDS(precision_pure, file = file.path(model_dir,paste0(date,"_precision_pure.rds")))
-        saveRDS(precision_contested, file = file.path(model_dir,paste0(date,"_precision.rds")))
         saveRDS(precision_uncontested, file = file.path(model_dir,paste0(date,"_precision_unconstested.rds")))
-        saveRDS(precision_concave_hull, file = file.path(model_dir,paste0(date,"_precision_concave_hull.rds")))
         
         # recall
         
@@ -678,11 +671,7 @@ for(final_gridname in final_gridname_vec){
             ipis_area_uncontested
           )
         
-        recall_contested <-
-          recall(
-            area_overlap,
-            ipis_area_contested
-          )
+        
         
         recall_uncontested <-
           recall(
@@ -690,17 +679,55 @@ for(final_gridname in final_gridname_vec){
             ipis_area_uncontested
           )
         
-        recall_concave_hull <-
-          recall(
-            area_overlap_concave_hull,
-            ipis_area_contested
-          )
+        
         
         saveRDS(recall_pure, file = file.path(model_dir,paste0(date,"_recall_pure.rds")))
-        saveRDS(recall_contested, file = file.path(model_dir,paste0(date,"_recall.rds")))
         saveRDS(recall_uncontested, file = file.path(model_dir,paste0(date,"_recall_unconstested.rds")))
-        saveRDS(recall_concave_hull, file = file.path(model_dir,paste0(date,"_recall_concave_hull.rds")))
         
+        
+        
+        if(concave_hull){
+          
+          overlap_concave_hull = st_intersection(st_simplify(aoc_concave_hull),st_simplify(ipis_map_contested))
+          area_overlap_concave_hull = st_area(overlap_concave_hull)
+          
+          prediction_area_concave_hull = st_area(aoc_concave_hull)
+          
+          dice_coefficient_concave_hull <-
+            dice_coefficient(
+              area_overlap_concave_hull,
+              ipis_area_contested,
+              prediction_area_concave_hull
+            )
+          
+          saveRDS(dice_coefficient_concave_hull, file = file.path(model_dir,paste0(date,"_dice_coef_concave_hull.rds")))
+          
+          precision_concave_hull <-
+            precision(
+              area_overlap_concave_hull,
+              prediction_area_concave_hull
+            )
+          
+          
+          saveRDS(precision_concave_hull, file = file.path(model_dir,paste0(date,"_precision_concave_hull.rds")))
+          recall_concave_hull <-
+            recall(
+              area_overlap_concave_hull,
+              ipis_area_contested
+            )
+          
+          
+          saveRDS(recall_concave_hull, file = file.path(model_dir,paste0(date,"_recall_concave_hull.rds")))
+          
+          # --------------------------------------------------
+          # IPIS + AOC PLOT CONCAVE HULL
+          # --------------------------------------------------
+          
+          plot_name =paste0(date,"_ipis_aoc_concave_hull.png")
+          file_path = file.path( model_dir,"plots", plot_name)
+          create_ggplot(data_subset,aoc_concave_hull,ipis_map_contested,file_path)
+          
+        }
         
         # -----------------------------------------------------
         # ipis plot pure
@@ -711,14 +738,6 @@ for(final_gridname in final_gridname_vec){
         create_ggplot(data_subset,aoc,ipis_map_uncontested,file_path)
         
         # --------------------------------------------------
-        # IPIS + AOC  plot Contested
-        # --------------------------------------------------
-        
-        plot_name =paste0(date,"_ipis_aoc_contested.png")
-        file_path = file.path( model_dir,"plots", plot_name)
-        create_ggplot(data_subset,aoc_without_holes,ipis_map_contested,file_path)
-        
-        # --------------------------------------------------
         # IPIS + AOC plot UNCONTESTED
         # --------------------------------------------------
         
@@ -727,13 +746,7 @@ for(final_gridname in final_gridname_vec){
         create_ggplot(data_subset,aoc_wo_holes,ipis_map_uncontested,file_path)
         
         
-        # --------------------------------------------------
-        # IPIS + AOC PLOT CONCAVE HULL
-        # --------------------------------------------------
         
-        plot_name =paste0(date,"_ipis_aoc_concave_hull.png")
-        file_path = file.path( model_dir,"plots", plot_name)
-        create_ggplot(data_subset,aoc_concave_hull,ipis_map_contested,file_path)
         
       }, error = function(e) {
         message("Could not calculate area ", model_dir,"\n",date, ": ", e$message)
@@ -747,7 +760,4 @@ for(final_gridname in final_gridname_vec){
   # Return to sequential execution afterwards
   plan(sequential)
   
-  
 }
-
-
