@@ -1,0 +1,251 @@
+Optimizing tape... Done
+iter: 1  value: 22588.77 mgc: 0.5 ustep: 1 
+iter: 2  value: 22588.77 mgc: 0.0002314073 ustep: 1 
+iter: 3  mgc: 1.474401e-10 
+nll at start: 22053.93 
+iter: 1  mgc: 1.474401e-10 
+Matching hessian patterns... Done
+outer mgc:  14729.03 
+Gradient finite: TRUE 
+obj env random: 1.474401e-10iter: 1  mgc: 1.474401e-10 
+iter: 1  mgc: 1.474401e-10 
+outer mgc:  14729.03 
+iter: 1  value: 12160.02 mgc: 0.2589591 ustep: 1 
+iter: 2  value: 12160.02 mgc: 0.0005816021 ustep: 1 
+iter: 3  mgc: 2.792219e-09 
+iter: 1  value: 6930.874 mgc: 0.2345295 ustep: 1 
+iter: 2  value: 6930.874 mgc: 0.0005604221 ustep: 1 
+iter: 3  mgc: 2.890572e-09 
+iter: 1  mgc: 2.890572e-09 
+outer mgc:  3317.337 
+iter: 1  value: -27188.38 mgc: 5.3668 ustep: 1 
+iter: 2  value: -27188.38 mgc: 0.002088124 ustep: 1 
+iter: 3  mgc: 2.745484e-10 
+iter: 1  mgc: 2.745484e-10 
+outer mgc:  1416.225 
+iter: 1  value: -1460.411 mgc: 0.8432507 ustep: 1 
+iter: 2  value: -1460.411 mgc: 0.0001369673 ustep: 1 
+iter: 3  mgc: 5.996096e-12 
+iter: 1  mgc: 5.996096e-12 
+outer mgc:  523.7615 
+iter: 1  value: -37866.84 mgc: 8.497576 ustep: 1 
+iter: 2  value: -37866.84 mgc: 0.0001454321 ustep: 1 
+iter: 3  mgc: 6.283862e-14 
+iter: 1  mgc: 6.283862e-14 
+outer mgc:  234.8434 
+iter: 1  value: -21800.59 mgc: 0.7560194 ustep: 1 
+iter: 2  value: -21800.59 mgc: 2.08473e-05 ustep: 0.0692153 
+iter: 3  value: -21800.59 mgc: 1.139408e-05 ustep: 0.141593 
+iter: 4  value: -21800.59 mgc: 4.132545e-06 ustep: 0.3763508 
+iter: 5  value: -21800.59 mgc: 5.838595e-07 ustep: 0.613513 
+iter: 6  value: -21800.59 mgc: 3.711263e-08 ustep: 0.7832924 
+iter: 7  mgc: 1.117327e-09 
+iter: 1  mgc: 1.117327e-09 
+outer mgc:  63.61038 
+iter: 1  value: -19826.94 mgc: 0.3654998 ustep: 1 
+iter: 2  value: -19826.94 mgc: 1.729193e-05 ustep: 0.8994163 
+iter: 3  value: -19826.94 mgc: 3.547392e-07 ustep: 0.9483808 
+iter: 4  mgc: 4.256998e-09 
+iter: 1  mgc: 4.256998e-09 
+outer mgc:  20.42028 
+iter: 1  value: -11792.89 mgc: 0.5392052 ustep: 1 
+iter: 2  value: -11792.89 mgc: 0.0004864454 ustep: 1 
+iter: 3  mgc: 2.234541e-09 
+iter: 1  mgc: 2.234541e-09 
+outer mgc:  14.69357 
+iter: 1  value: 26952.91 mgc: 0.908955 ustep: 0.989901 
+iter: 2  value: 26735.66 mgc: 0.7966635 ustep: 0.9949382 
+iter: 3  value: 26714.79 mgc: 0.5175382 ustep: 0.9974661 
+iter: 4  value: 26711.53 mgc: 0.08007932 ustep: 0.9987324 
+iter: 5  value: 26711.01 mgc: 0.001369292 ustep: 0.9993661 
+iter: 6  value: 26710.98 mgc: 0.0001095549 ustep: 0.999683 
+iter: 7  value: 26710.98 mgc: 1.768512e-05 ustep: 0.9998415 
+iter: 8  value: 26710.98 mgc: 1.499697e-06 ustep: 0.9999208 
+iter: 9  value: 26710.98 mgc: 6.488233e-08 ustep: 0.9999604 
+iter: 10  mgc: 1.423762e-09 
+iter: 1  mgc: 1.423762e-09 
+outer mgc:  27.00734 
+iter: 1  value: 39690.12 mgc: 0.5417697 ustep: 1 
+iter: 2  value: 39689.65 mgc: 0.0987081 ustep: 1 
+iter: 3  value: 39689.65 mgc: 0.00342669 ustep: 1 
+iter: 4  value: 39689.65 mgc: 7.09668e-06 ustep: 1 
+iter: 5  mgc: 3.763628e-11 
+iter: 1  mgc: 3.763628e-11 
+outer mgc:  21.9344 
+iter: 1  value: 33316.04 mgc: 0.466785 ustep: 1 
+iter: 2  value: 33316.02 mgc: 0.01965236 ustep: 1 
+iter: 3  value: 33316.02 mgc: 9.7973e-05 ustep: 1 
+iter: 4  mgc: 5.197733e-09 
+iter: 1  mgc: 5.197733e-09 
+outer mgc:  24.1715 
+iter: 1  value: 33241.93 mgc: 0.004409808 ustep: 1 
+iter: 2  value: 33241.93 mgc: 4.247009e-06 ustep: 1 
+iter: 3  mgc: 6.353917e-11 
+iter: 1  mgc: 6.353917e-11 
+outer mgc:  24.07112 
+iter: 1  value: 33007 mgc: 0.01791561 ustep: 1 
+iter: 2  value: 33007 mgc: 0.000468431 ustep: 1 
+iter: 3  value: 33007 mgc: 6.702368e-07 ustep: 1 
+iter: 4  mgc: 2.219891e-12 
+iter: 1  mgc: 2.219891e-12 
+outer mgc:  22.85196 
+iter: 1  value: 32272.59 mgc: 0.07266139 ustep: 1 
+iter: 2  value: 32272.16 mgc: 0.008985087 ustep: 1 
+iter: 3  value: 32272.16 mgc: 0.0002141558 ustep: 1 
+iter: 4  value: 32272.16 mgc: 2.198402e-07 ustep: 1 
+iter: 5  mgc: 2.370881e-13 
+iter: 1  value: 31134.58 mgc: 0.08998317 ustep: 1 
+iter: 2  value: 31133.03 mgc: 0.01799901 ustep: 1 
+iter: 3  value: 31133.02 mgc: 0.000782287 ustep: 1 
+iter: 4  value: 31133.02 mgc: 2.851161e-06 ustep: 1 
+iter: 5  mgc: 3.878053e-11 
+iter: 1  mgc: 3.878053e-11 
+outer mgc:  10.04954 
+iter: 1  value: 33273.48 mgc: 0.2396312 ustep: 1 
+iter: 2  value: 33265.32 mgc: 0.06555626 ustep: 1 
+iter: 3  value: 33265.21 mgc: 0.004421388 ustep: 1 
+iter: 4  value: 33265.21 mgc: 7.758975e-05 ustep: 1 
+iter: 5  value: 33265.21 mgc: 2.492161e-08 ustep: 1 
+iter: 6  mgc: 1.59317e-14 
+iter: 1  mgc: 1.59317e-14 
+outer mgc:  6.316019 
+iter: 1  value: 36512.87 mgc: 0.1849556 ustep: 1 
+iter: 2  value: 36512.71 mgc: 0.01923255 ustep: 1 
+iter: 3  value: 36512.71 mgc: 0.0003314886 ustep: 1 
+iter: 4  value: 36512.71 mgc: 1.701134e-07 ustep: 1 
+iter: 5  mgc: 5.62328e-14 
+iter: 1  mgc: 5.62328e-14 
+outer mgc:  1.673848 
+iter: 1  value: 36479.09 mgc: 0.02671748 ustep: 1 
+iter: 2  value: 36479.09 mgc: 0.0006215297 ustep: 1 
+iter: 3  value: 36479.09 mgc: 1.219388e-06 ustep: 1 
+iter: 4  mgc: 6.679268e-12 
+iter: 1  mgc: 6.679268e-12 
+outer mgc:  1.039655 
+iter: 1  value: 36538.84 mgc: 0.006001868 ustep: 1 
+iter: 2  value: 36538.84 mgc: 2.196296e-05 ustep: 1 
+iter: 3  mgc: 8.50891e-10 
+iter: 1  mgc: 8.50891e-10 
+outer mgc:  1.026374 
+iter: 1  value: 36542.91 mgc: 0.000298049 ustep: 1 
+iter: 2  value: 36542.91 mgc: 4.605377e-08 ustep: 1 
+iter: 3  mgc: 6.611378e-14 
+iter: 1  mgc: 6.611378e-14 
+outer mgc:  1.024262 
+iter: 1  value: 36542.91 mgc: 8.422256e-07 ustep: 1 
+iter: 2  mgc: 4.901357e-13 
+iter: 1  mgc: 6.611378e-14 
+Convergence: 0 
+Message: relative convergence (4) 
+iter: 1  mgc: 6.611378e-14 
+outer mgc:  1.024262 
+Convergences: 2.605026e-05 -2.857495e-05 -1.024262 
+iter: 1  mgc: 6.611378e-14 
+outer mgc:  1.024262 
+iter: 1  mgc: 6.611378e-14 
+iter: 1  value: 36542.9 mgc: 0.0001919627 ustep: 1 
+iter: 2  value: 36542.9 mgc: 2.812913e-08 ustep: 1 
+iter: 3  mgc: 1.620926e-14 
+iter: 1  value: 36542.92 mgc: 0.0001919636 ustep: 1 
+iter: 2  value: 36542.92 mgc: 2.815175e-08 ustep: 1 
+iter: 3  mgc: 2.403633e-14 
+iter: 1  value: 36539.87 mgc: 0.0001834441 ustep: 1 
+iter: 2  mgc: 4.916423e-09 
+iter: 1  value: 36545.95 mgc: 0.0001834104 ustep: 1 
+iter: 2  mgc: 4.917204e-09 
+iter: 1  value: 36542.89 mgc: 1.784198e-06 ustep: 1 
+iter: 2  mgc: 9.745744e-11 
+iter: 1  value: 36542.93 mgc: 3.569473e-06 ustep: 1 
+iter: 2  mgc: 3.900074e-10 
+iter: 1  value: 36542.91 mgc: 9.705446e-05 ustep: 1 
+iter: 2  mgc: 7.92671e-09 
+iter: 1  value: 36542.91 mgc: 9.490866e-05 ustep: 1 
+iter: 2  mgc: 6.660767e-09 
+iter: 1  value: 36541.39 mgc: 9.071674e-05 ustep: 1 
+iter: 2  mgc: 1.911576e-09 
+iter: 1  value: 36544.43 mgc: 9.271029e-05 ustep: 1 
+iter: 2  mgc: 6.968322e-10 
+iter: 1  value: 36542.9 mgc: 8.919737e-07 ustep: 1 
+iter: 2  mgc: 2.43582e-11 
+iter: 1  value: 36542.92 mgc: 2.676707e-06 ustep: 1 
+iter: 2  mgc: 2.193224e-10 
+iter: 1  value: 36542.91 mgc: 4.906376e-05 ustep: 1 
+iter: 2  mgc: 2.28891e-09 
+iter: 1  value: 36542.91 mgc: 4.69178e-05 ustep: 1 
+iter: 2  mgc: 1.575128e-09 
+iter: 1  value: 36542.15 mgc: 4.485681e-05 ustep: 1 
+iter: 2  mgc: 6.93312e-10 
+iter: 1  value: 36543.67 mgc: 4.68567e-05 ustep: 1 
+iter: 2  mgc: 8.157625e-11 
+iter: 1  value: 36542.9 mgc: 1.338057e-06 ustep: 1 
+iter: 2  mgc: 5.481096e-11 
+iter: 1  value: 36542.91 mgc: 2.230424e-06 ustep: 1 
+iter: 2  mgc: 1.522881e-10 
+iter: 1  value: 36542.91 mgc: 2.506839e-05 ustep: 1 
+iter: 2  mgc: 7.814681e-10 
+iter: 1  value: 36542.91 mgc: 2.293837e-05 ustep: 1 
+iter: 2  mgc: 3.507424e-10 
+iter: 1  value: 36542.53 mgc: 2.203721e-05 ustep: 1 
+iter: 2  mgc: 3.25503e-10 
+iter: 1  value: 36543.29 mgc: 2.392911e-05 ustep: 1 
+iter: 2  mgc: 3.131373e-11 
+iter: 1  value: 36542.91 mgc: 1.561124e-06 ustep: 1 
+iter: 2  mgc: 7.46079e-11 
+iter: 1  value: 36542.91 mgc: 2.007307e-06 ustep: 1 
+iter: 2  mgc: 1.23346e-10 
+iter: 1  value: 36542.91 mgc: 1.784207e-06 ustep: 1 
+iter: 2  mgc: 9.745262e-11 
+outer mgc:  1.024262 
+iter: 1  value: 36542.91 mgc: 1.784207e-06 ustep: 1 
+iter: 2  mgc: 9.745262e-11 
+outer mgc:  1.024262 
+iter: 1  value: 36565.22 mgc: 0.001928351 ustep: 1 
+iter: 2  value: 36565.22 mgc: 0.0001055255 ustep: 1 
+iter: 3  value: 36565.22 mgc: 1.234815e-07 ustep: 1 
+iter: 4  mgc: 1.318945e-13 
+-0.5 929.7234 
+iter: 1  value: 36546.4 mgc: 0.0003145396 ustep: 1 
+iter: 2  value: 36546.4 mgc: 2.99462e-06 ustep: 1 
+iter: 3  mgc: 1.099467e-10 
+-0.1 928.2191 
+iter: 1  value: 36542.91 mgc: 1.784207e-06 ustep: 1 
+iter: 2  mgc: 9.745262e-11 
+0 928.077 
+iter: 1  value: 36539.82 mgc: 0.0002813488 ustep: 1 
+iter: 2  value: 36539.82 mgc: 2.446422e-06 ustep: 1 
+iter: 3  mgc: 8.254325e-11 
+0.1 928.0118 
+iter: 1  value: 36530.81 mgc: 0.0008886307 ustep: 1 
+iter: 2  value: 36530.81 mgc: 2.567984e-05 ustep: 1 
+iter: 3  value: 36530.81 mgc: 1.096365e-08 ustep: 1 
+iter: 4  mgc: 9.356405e-14 
+0.5 928.3946 
+iter: 1  value: 36542.91 mgc: 0.0002832055 ustep: 1 
+iter: 2  value: 36542.91 mgc: 2.435623e-06 ustep: 1 
+iter: 3  mgc: 8.087608e-11 
+outer mgc:  1.024262 
+iter: 1  value: 36542.9 mgc: 0.0004447377 ustep: 1 
+iter: 2  value: 36542.9 mgc: 2.947309e-06 ustep: 1 
+iter: 3  mgc: 1.025571e-10 
+outer mgc:  1.021751 
+iter: 1  value: 36542.92 mgc: 0.0001618664 ustep: 1 
+iter: 2  value: 36542.92 mgc: 2.038353e-06 ustep: 1 
+iter: 3  mgc: 6.3614e-11 
+outer mgc:  1.026782 
+iter: 1  value: 36526.38 mgc: 0.000903704 ustep: 1 
+iter: 2  value: 36526.38 mgc: 3.668566e-06 ustep: 1 
+iter: 3  mgc: 8.895587e-11 
+outer mgc:  1.039032 
+iter: 1  value: 36559.44 mgc: 0.001154145 ustep: 1 
+iter: 2  value: 36559.44 mgc: 1.725278e-06 ustep: 1 
+iter: 3  mgc: 7.381998e-11 
+outer mgc:  1.009514 
+iter: 1  value: 36542.88 mgc: 0.0002802317 ustep: 1 
+iter: 2  value: 36542.88 mgc: 2.384973e-06 ustep: 1 
+iter: 3  mgc: 7.759504e-11 
+outer mgc:  1.016576 
+iter: 1  value: 36542.94 mgc: 0.0002861823 ustep: 1 
+iter: 2  value: 36542.94 mgc: 2.486851e-06 ustep: 1 
+iter: 3  mgc: 8.426479e-11 
+outer mgc:  1.031956 
+outer mgc:  0.1587051 

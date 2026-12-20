@@ -7,8 +7,8 @@ do_preparational_calculations = F
 add_streets_preparation =F
 # settings for grid
 
-add_streets = F
-add_nationalparks =F
+add_streets = T
+add_nationalparks = T
 add_waterways = T
 
 cell_size     <- 3000
@@ -62,8 +62,10 @@ if(add_streets_preparation){
   source("./00_03_prepare_street_data.R")
   create_street_splitted(target_length = 3000)
 }
-####### make base grid calculations ##########
 
+#############################################
+##      make base grid calculations       ###
+#############################################
 
 rm(list = setdiff(ls(), c("name_of_grid",
                           "add_nationalparks",

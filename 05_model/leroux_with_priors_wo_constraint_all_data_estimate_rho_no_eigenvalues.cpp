@@ -8,7 +8,7 @@ Type objective_function<Type>::operator()() {
   DATA_VECTOR(n);            // trials (1 for Bernoulli)
   DATA_MATRIX(X);            // design matrix, all N rows
   DATA_SPARSE_MATRIX(W);     // weighted adjacency [N x N]
-  DATA_IVECTOR(obs_idx);     // 0-based indices of observed (non-NA) rows
+  //DATA_IVECTOR(obs_idx);     // 0-based indices of observed (non-NA) rows
   // NOTE: eig_DmW is gone -- no more dense eigendecomposition of (D - W)
   
   DATA_SCALAR(beta_prior_sd);
@@ -70,7 +70,9 @@ Type objective_function<Type>::operator()() {
   
   Type nll = nll_gmrf;
   
-  for (int j = 0; j < beta.size(); j++)
+  nll -= dnorm(beta(0), Type(-15), beta_prior_sd, true);
+  
+  for (int j = 1; j < beta.size(); j++)
     nll -= dnorm(beta(j), Type(0), beta_prior_sd, true);
   nll -= dgamma(tau, tau_prior_shape, tau_prior_scale, true) + log_tau;
   nll -= dnorm(logit_rho, logit_rho_prior_mean, logit_rho_prior_sd, true);

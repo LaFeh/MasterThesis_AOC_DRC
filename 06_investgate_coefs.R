@@ -23,6 +23,8 @@ model_dir = "model_quality_TRUE_streets_first_degree_no_dist_lead_rv_battles_est
 model_dir = "model_quality_TRUE_streets_first_degree_no_dist_lag_lead_rv_battles_civilians_estimaterho_grid_surface_3000_water_park_street"
 model_dir = "model_grid_surface_3000_water_TRUE_grufs_first_FALSE_FALSE_free_Intercept"
 model_dir = "model_grid_surface_3000_water_park_street_3000_TRUE_grufs_first_FALSE_FALSE_free_Intercept"
+#model_dir = "model_grid_surface_3000_TRUE_grufs_first_FALSE_FALSE_free_Intercept"
+
 parameter_model = parameter_grid[unlist(sapply(names(parameter_grid),function(x) grepl(x,model_dir[1])))]
 cov_list = create_covariates_list()
 covs = cov_list[(parameter_model[[1]]$model$covariates_title)]
@@ -41,8 +43,8 @@ for (file_idx in seq_along(files)) {
   file <- files[file_idx]
   load(file.path(model_dir_path, file))
   
-  tau <- exp(rep$value["tau"])
-  rho <- plogis(rep$value["rho"])
+  tau <- rep$value["tau"]
+  rho <- rep$value["rho"]
   
   #phi_w <- rep$par.random
   mean_phi_w_plogis <- mean(plogis(rep$par.random))

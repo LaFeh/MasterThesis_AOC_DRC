@@ -41,10 +41,13 @@ run_model <- function(date,
       silent     = FALSE
     )
     
+    sink(file = file.path(output_path,paste0(as.character(date),"_log.txt")))
     
     # Quick sanity check
     cat("nll at start:", obj$fn(obj$par), "\n")
     cat("Gradient finite:", all(is.finite(obj$gr(obj$par))), "\n")
+    cat("obj env random:",max(abs(obj$env$f(obj$env$last.par.best, order = 1)[obj$env$random])))
+
     
     if(estimation_strategy =="free"){
       # ── 3. Optimise ──────────────────────────────────────────────────────────────
@@ -61,7 +64,7 @@ run_model <- function(date,
         start     = obj$par,
         objective = obj$fn,
         gradient  = obj$gr,
-        lower     = c(lower_bounds_beta, -6,-6),  # bound log_tau
+        lower     = c(lower_bounds_beta, -6,-6),  
         upper     = c(upper_bounds_beta,  6,6),
         control   = list(iter.max = 10000, eval.max = 5000)
       )
@@ -70,14 +73,31 @@ run_model <- function(date,
       cat("Convergences:", obj$gr(fit$par), "\n")
       
       
+      
+      par <- fit$par
+      
+      print(data.frame(par = par, gr = as.numeric(obj$gr(par))))
+      
+      # does the TMB gradient match a numerical one?
+      g_num <- numDeriv::grad(obj$fn, par)       # slow, but only 3 parameters
+      cbind(tmb = obj$gr(par), num = g_num)
+      
+      # move along the offending coordinate
+      j <- which.max(abs(obj$gr(par)))
+      for (s in c(-0.5, -0.1, 0, 0.1, 0.5)) {
+        p2 <- par; p2[j] <- p2[j] + s
+        cat(s, obj$fn(p2), "\n")
+      }
+      
+      
       # ── 11. Uncertainty ───────────────────────────────────────────────────────────
       rep <- sdreport(obj, par.fixed = fit$par)
       fixed = summary(rep, "fixed")    # beta, log_tau with SEs
-      #cat(fixed)
+      cat(fixed)
       # full parameter vector: fixed + random modes
       full_par <- obj$env$last.par.best
       report_vals <- obj$report(full_par)
-      
+      sink()
       
       save(rep,file = paste0(output_path,"/",as.character(date),"_report.RData"))
       save(report_vals,file = paste0(output_path,"/",as.character(date),"_report_vals.RData"))
@@ -138,12 +158,21 @@ run_model_wrapper <- function(data,
 
   # ── 4. Laplacian (D - W) ─────────────────────────────────────────────────────
 
-  #D <- Diagonal(x = rowSums(W_sp))
-
-  #L <- D - W_sp
-
-
-
+  # try this for the only water things
+  # D <- Diagonal(x = rowSums(W_sp))
+  # L <- D - W_sp
+  # R_star <- INLA::inla.scale.model(L, constr = list(A = matrix(1, 1, nrow(L)), e = 0))
+  # 
+  # # recover c from any non-zero off-diagonal entry
+  # i <- which(L != 0, arr.ind = TRUE)[1, ]
+  # c_scale <- R_star[i[1], i[2]] / L[i[1], i[2]]
+  # 
+  # 
+  # nz <- which(L != 0, arr.ind = TRUE)
+  # range(R_star[nz] / L[nz]) 
+  # 
+  # W_sp <- c_scale * W_sp  
+  
   N <- nrow(data)
   # load or calculate eigenvalues of W
 
@@ -274,12 +303,13 @@ run_model_wrapper <- function(data,
     
     data_lst["logit_rho_prior_mean"] = estimate_coefs["model_logit_rho_prior_mean"]
     data_lst["logit_rho_prior_sd"] = estimate_coefs["model_logit_rho_prior_sd"]
+
     
     parameters <- list(
       beta      = rep(0, ncol(X)),
       phi       = rep(0, N),
       log_tau   = 1,    # tau = 1
-      logit_rho = 0
+      logit_rho = -1
     )
 
     #cpp_file = paste0("./05_model/leroux_with_priors_wo_constraint_all_data_estimate_rho_no_eigenvalues")

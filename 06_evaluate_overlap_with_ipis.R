@@ -62,7 +62,7 @@ dice_coefficient<- function(area_overlap,x_area,y_area){
   # 
   # x_area = st_area(x)
   # y_area = st_area(y)
-   
+  
   percentage_overlap = area_overlap*2/(x_area+y_area)*100
   
   return(percentage_overlap)
@@ -153,7 +153,7 @@ gridname4 <- create_grid_name(
 )
 
 gridname_vec =c(gridname1,gridname2,gridname3)#,gridname4)
-gridname_vec =c(gridname1)
+gridname_vec =c(gridname4)
 
 quality = T
 
@@ -164,6 +164,7 @@ all_months = c(paste0("0",1:9),10:12)
 all_years = c(2024,2025)
 all_dates= c(paste0(all_years[1], all_months),paste0(all_years[2], all_months))
 
+#all_dates <- "202509"
 
 run_if_exists = T
 
@@ -171,7 +172,7 @@ run_if_exists = T
 for(final_gridname in final_gridname_vec){
   
   
-
+  
   bol_model = sapply(parameter_grid,function(x) {x$final_data_name==final_gridname})
   model_dir = parameter_grid[which(bol_model)]
   
@@ -179,13 +180,7 @@ for(final_gridname in final_gridname_vec){
     "~/MasterThesis_AOC_DRC/05_model/model_",
     names(model_dir)
   )
-
-
-  all_months = c(paste0("0",1:9),10:12)
-  all_years = c(2024,2025)
-  all_dates= c(paste0(all_years[1], all_months),paste0(all_years[2], all_months))
-  datex = all_dates[1]
-
+  
   
   # ============================================================
   # Find existing model directories
@@ -208,13 +203,13 @@ for(final_gridname in final_gridname_vec){
   data_date_df = data.frame(date=all_dates)
   data_date_df$data_geom = NA
   data_date_df$unioned_data_geom = NA
-
+  
   #load(paste0("./data/data_for_prediction/",model_dir[[1]]$final_data_name,"/",datex,"_events.RData"))
-
-  parameter_grid["grid_surface_3000_water_TRUE_grufs_first_FALSE_FALSE_ma_Intercept"] = NULL
+  
+  
   
   params_grid_valid = names(parameter_grid)[sapply(parameter_grid,function(x) any(grepl(x,model_dirs)))]
-
+  
   estimation_strategies = sapply(parameter_grid[params_grid_valid],function(x) x$model$estimation_strategy)
   
   model_idx = 1:length(params_grid_valid)
@@ -234,11 +229,12 @@ for(final_gridname in final_gridname_vec){
     jobs$exists = file.exists(jobs$path)
     jobs = jobs[which(!jobs$exists),]
   }
-
+  
   #jobs = jobs[jobs$date =="202409",]
   #jobs = jobs[jobs$model_name =="grid_surface_3000_water_park_street_3000_TRUE_grufs_first_FALSE_FALSE_free_lead_civilians",]
   
   load(paste0("./data/data_for_prediction/grid_surface_3000_TRUE/202401_events.RData"))
+  
   data_subset <- data[data$name == "Nord-Kivu", ]
   unioned_data <- st_union(data)
   total_boundary <- st_boundary(
@@ -251,7 +247,7 @@ for(final_gridname in final_gridname_vec){
     ]
   )
   
-
+  
   
   # Number of workers
   # Use parallelly::availableCores() - 1 if you want to leave one core free
@@ -259,7 +255,7 @@ for(final_gridname in final_gridname_vec){
   
   plan(multisession, workers = n_workers)
   #plan(sequential)
-
+  
   results <- future_lapply(
     seq_len(nrow(jobs)),
     function(i) {
@@ -285,12 +281,12 @@ for(final_gridname in final_gridname_vec){
         " | date=", date
       )
       
-
       
-
+      
+      
       load(paste0("./data/data_for_prediction/",final_gridname,"/",date,"_events.RData"))
       
-
+      
       # --------------------------------------------------
       # Construct design matrix
       # --------------------------------------------------
@@ -359,7 +355,7 @@ for(final_gridname in final_gridname_vec){
         data$phi_w_plogis <- plogis(rep$par.random)
         
         betas <- rep$par.fixed[names(rep$par.fixed) == "beta"]
-  
+        
         
         if (length(betas) > 1) {
           
@@ -440,27 +436,27 @@ for(final_gridname in final_gridname_vec){
       # --------------------------------------------------
       # Prepare boundary
       # --------------------------------------------------
-
-
+      
+      
       bounding_box_aoc <- st_bbox(
         aoc_wo_holes
       )
-
+      
       cropped_boundary <- st_crop(
         total_boundary,
         bounding_box_aoc
       )
-
+      
       buffered_cropped_boundary <- st_buffer(
         cropped_boundary,
         1
       )
-
+      
       aoc_and_boundary <- st_union(
         buffered_cropped_boundary,
         aoc
       )
-
+      
       aoc_without_holes <- nngeo::st_remove_holes(
         aoc_and_boundary
       )
@@ -469,7 +465,7 @@ for(final_gridname in final_gridname_vec){
       # Remove lakes
       # --------------------------------------------------
       print("here3")
-
+      
       unioned_lakes_boundary <- st_union(
         unioned_lakes,
         buffered_cropped_boundary
@@ -486,7 +482,7 @@ for(final_gridname in final_gridname_vec){
         unioned_lakes_boundary
       )
       print("here3.2")
-
+      
       aoc <- st_difference(
         aoc,
         unioned_lakes_boundary
@@ -554,7 +550,7 @@ for(final_gridname in final_gridname_vec){
                " | Fallback: ", conditionMessage(e2))
         })
       })
-
+      
       
       # --------------------------------------------------
       # IPIS map
@@ -636,7 +632,7 @@ for(final_gridname in final_gridname_vec){
             ipis_area_contested,
             prediction_area_concave_hull
           )
-
+        
         saveRDS(dice_coefficient_pure, file = file.path(model_dir,paste0(date,"_dice_coef_pure.rds")))
         saveRDS(dice_coefficient_contested, file = file.path(model_dir,paste0(date,"_dice_coef_contested.rds")))
         saveRDS(dice_coefficient_uncontested, file = file.path(model_dir,paste0(date,"_dice_coef_unconstested.rds")))
@@ -709,7 +705,7 @@ for(final_gridname in final_gridname_vec){
         # -----------------------------------------------------
         # ipis plot pure
         # -----------------------------------------------------
-
+        
         plot_name =paste0(date,"_ipis_aoc_pure.png")
         file_path = file.path( model_dir,"plots", plot_name)
         create_ggplot(data_subset,aoc,ipis_map_uncontested,file_path)
